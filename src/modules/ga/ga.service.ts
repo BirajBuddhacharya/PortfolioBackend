@@ -347,7 +347,6 @@ export class GaService {
         if (parsed.private_key) {
           parsed.private_key = parsed.private_key.replace(/\\n/g, '\n');
         }
-        // `credentials` is deprecated; construct a GoogleAuth explicitly.
         const auth = new GoogleAuth({
           credentials: parsed as Record<string, unknown>,
         });

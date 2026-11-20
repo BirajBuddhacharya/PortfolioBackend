@@ -80,6 +80,6 @@ export class AuthController {
       token: accessToken,
       refreshToken,
     });
-    res.redirect(`${frontendUrl}/admin/login?${params.toString()}`);
+    res.redirect(`${frontendUrl}/studio-7f3c9a/login?${params.toString()}`);
   }
 }
