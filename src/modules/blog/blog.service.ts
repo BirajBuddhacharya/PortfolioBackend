@@ -1,21 +1,30 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { IncomingHttpHeaders } from 'http';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateBlogPostDto } from './dto/create-blog-post.dto';
 import { UpdateBlogPostDto } from './dto/update-blog-post.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { Prisma } from './entity/blog-post.entity';
 import { BlogStatus } from 'generated/prisma/enums';
+import { resolveIpLocation } from './ip-location.util';
 
 @Injectable()
 export class BlogService {
   constructor(private prisma: PrismaService) {}
 
-  private toResponse(post: any) {
+  private toResponse<
+    T extends { content?: string | null; _count?: { views?: number } },
+  >(post: T) {
     const wordCount = (post.content ?? '')
       .trim()
       .split(/\s+/)
       .filter(Boolean).length;
-    return { ...post, readTime: Math.max(1, Math.round(wordCount / 200)) };
+    const { _count, ...rest } = post;
+    return {
+      ...rest,
+      readTime: Math.max(1, Math.round(wordCount / 200)),
+      ...(_count?.views !== undefined ? { viewCount: _count.views } : {}),
+    };
   }
 
   private async findMany(
@@ -24,6 +33,10 @@ export class BlogService {
   ) {
     const orderBy: Prisma.BlogPostOrderByWithRelationInput =
       pagination.sort ?? { publishedAt: 'desc' };
+    const include = {
+      tags: true,
+      _count: { select: { views: true } },
+    };
 
     if (pagination.pagination) {
       const [result, total] = await Promise.all([
@@ -32,7 +45,7 @@ export class BlogService {
           orderBy,
           skip: pagination.skip,
           take: pagination.take,
-          include: { tags: true },
+          include,
         }),
         this.prisma.blogPost.count({ where }),
       ]);
@@ -42,7 +55,7 @@ export class BlogService {
     const result = await this.prisma.blogPost.findMany({
       where,
       orderBy,
-      include: { tags: true },
+      include,
     });
     return { result, total: result.length };
   }
@@ -93,6 +106,72 @@ export class BlogService {
 
   async findTags() {
     return this.prisma.tag.findMany({ orderBy: { name: 'asc' } });
+  }
+
+  async recordView(
+    slug: string,
+    ipAddress: string,
+    userAgent?: string,
+    headers?: IncomingHttpHeaders,
+  ) {
+    const post = await this.prisma.blogPost.findFirst({
+      where: { slug, deletedAt: null, status: BlogStatus.ACTIVE },
+      select: { id: true },
+    });
+    if (!post) throw new NotFoundException('Requested data not found');
+
+    const location = await resolveIpLocation(ipAddress, headers);
+
+    await this.prisma.blogPostView.create({
+      data: {
+        blogPostId: post.id,
+        ipAddress,
+        ...(location ? { location } : {}),
+        ...(userAgent ? { userAgent } : {}),
+      },
+    });
+    return { recorded: true };
+  }
+
+  async findViews(id: string) {
+    const existing = await this.prisma.blogPost.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('Requested data not found');
+
+    const [rawViews, totalViews, uniqueIpGroups] = await Promise.all([
+      this.prisma.blogPostView.findMany({
+        where: { blogPostId: id },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+        select: {
+          id: true,
+          ipAddress: true,
+          location: true,
+          userAgent: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.blogPostView.count({ where: { blogPostId: id } }),
+      this.prisma.blogPostView.groupBy({
+        by: ['ipAddress'],
+        where: { blogPostId: id },
+      }),
+    ]);
+
+    const views = await Promise.all(
+      rawViews.map(async (v) => ({
+        ...v,
+        location: v.location ?? (await resolveIpLocation(v.ipAddress)),
+      })),
+    );
+
+    return {
+      totalViews,
+      uniqueIps: uniqueIpGroups.length,
+      views,
+    };
   }
 
   private async uniqueSlug(base: string, excludeId?: string): Promise<string> {

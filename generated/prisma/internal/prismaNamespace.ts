@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   BlogPost: 'BlogPost',
+  BlogPostView: 'BlogPostView',
   Contact: 'Contact',
   ContactLink: 'ContactLink',
   DashboardSnapshot: 'DashboardSnapshot',
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "blogPost" | "contact" | "contactLink" | "dashboardSnapshot" | "gallery" | "profile" | "project" | "resumeItem" | "tag" | "user"
+    modelProps: "blogPost" | "blogPostView" | "contact" | "contactLink" | "dashboardSnapshot" | "gallery" | "profile" | "project" | "resumeItem" | "tag" | "user"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -497,6 +498,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BlogPostCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BlogPostCountAggregateOutputType> | number
+        }
+      }
+    }
+    BlogPostView: {
+      payload: Prisma.$BlogPostViewPayload<ExtArgs>
+      fields: Prisma.BlogPostViewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BlogPostViewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BlogPostViewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>
+        }
+        findFirst: {
+          args: Prisma.BlogPostViewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BlogPostViewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>
+        }
+        findMany: {
+          args: Prisma.BlogPostViewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>[]
+        }
+        create: {
+          args: Prisma.BlogPostViewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>
+        }
+        createMany: {
+          args: Prisma.BlogPostViewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BlogPostViewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>[]
+        }
+        delete: {
+          args: Prisma.BlogPostViewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>
+        }
+        update: {
+          args: Prisma.BlogPostViewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>
+        }
+        deleteMany: {
+          args: Prisma.BlogPostViewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BlogPostViewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BlogPostViewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>[]
+        }
+        upsert: {
+          args: Prisma.BlogPostViewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BlogPostViewPayload>
+        }
+        aggregate: {
+          args: Prisma.BlogPostViewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBlogPostView>
+        }
+        groupBy: {
+          args: Prisma.BlogPostViewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BlogPostViewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BlogPostViewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BlogPostViewCountAggregateOutputType> | number
         }
       }
     }
@@ -1222,6 +1297,18 @@ export const BlogPostScalarFieldEnum = {
 export type BlogPostScalarFieldEnum = (typeof BlogPostScalarFieldEnum)[keyof typeof BlogPostScalarFieldEnum]
 
 
+export const BlogPostViewScalarFieldEnum = {
+  id: 'id',
+  blogPostId: 'blogPostId',
+  ipAddress: 'ipAddress',
+  location: 'location',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type BlogPostViewScalarFieldEnum = (typeof BlogPostViewScalarFieldEnum)[keyof typeof BlogPostViewScalarFieldEnum]
+
+
 export const ContactScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -1710,6 +1797,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   blogPost?: Prisma.BlogPostOmit
+  blogPostView?: Prisma.BlogPostViewOmit
   contact?: Prisma.ContactOmit
   contactLink?: Prisma.ContactLinkOmit
   dashboardSnapshot?: Prisma.DashboardSnapshotOmit

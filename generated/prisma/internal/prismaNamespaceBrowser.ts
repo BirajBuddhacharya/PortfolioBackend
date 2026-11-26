@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   BlogPost: 'BlogPost',
+  BlogPostView: 'BlogPostView',
   Contact: 'Contact',
   ContactLink: 'ContactLink',
   DashboardSnapshot: 'DashboardSnapshot',
@@ -94,6 +95,18 @@ export const BlogPostScalarFieldEnum = {
 } as const
 
 export type BlogPostScalarFieldEnum = (typeof BlogPostScalarFieldEnum)[keyof typeof BlogPostScalarFieldEnum]
+
+
+export const BlogPostViewScalarFieldEnum = {
+  id: 'id',
+  blogPostId: 'blogPostId',
+  ipAddress: 'ipAddress',
+  location: 'location',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type BlogPostViewScalarFieldEnum = (typeof BlogPostViewScalarFieldEnum)[keyof typeof BlogPostViewScalarFieldEnum]
 
 
 export const ContactScalarFieldEnum = {

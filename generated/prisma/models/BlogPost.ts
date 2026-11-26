@@ -231,6 +231,7 @@ export type BlogPostWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   tags?: Prisma.TagListRelationFilter
+  views?: Prisma.BlogPostViewListRelationFilter
 }
 
 export type BlogPostOrderByWithRelationInput = {
@@ -246,6 +247,7 @@ export type BlogPostOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   tags?: Prisma.TagOrderByRelationAggregateInput
+  views?: Prisma.BlogPostViewOrderByRelationAggregateInput
 }
 
 export type BlogPostWhereUniqueInput = Prisma.AtLeast<{
@@ -264,6 +266,7 @@ export type BlogPostWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   tags?: Prisma.TagListRelationFilter
+  views?: Prisma.BlogPostViewListRelationFilter
 }, "id" | "slug">
 
 export type BlogPostOrderByWithAggregationInput = {
@@ -313,6 +316,7 @@ export type BlogPostCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   tags?: Prisma.TagCreateNestedManyWithoutBlogPostsInput
+  views?: Prisma.BlogPostViewCreateNestedManyWithoutBlogPostInput
 }
 
 export type BlogPostUncheckedCreateInput = {
@@ -328,6 +332,7 @@ export type BlogPostUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   tags?: Prisma.TagUncheckedCreateNestedManyWithoutBlogPostsInput
+  views?: Prisma.BlogPostViewUncheckedCreateNestedManyWithoutBlogPostInput
 }
 
 export type BlogPostUpdateInput = {
@@ -343,6 +348,7 @@ export type BlogPostUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tags?: Prisma.TagUpdateManyWithoutBlogPostsNestedInput
+  views?: Prisma.BlogPostViewUpdateManyWithoutBlogPostNestedInput
 }
 
 export type BlogPostUncheckedUpdateInput = {
@@ -358,6 +364,7 @@ export type BlogPostUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tags?: Prisma.TagUncheckedUpdateManyWithoutBlogPostsNestedInput
+  views?: Prisma.BlogPostViewUncheckedUpdateManyWithoutBlogPostNestedInput
 }
 
 export type BlogPostCreateManyInput = {
@@ -444,6 +451,11 @@ export type BlogPostMinOrderByAggregateInput = {
   deletedAt?: Prisma.SortOrder
 }
 
+export type BlogPostScalarRelationFilter = {
+  is?: Prisma.BlogPostWhereInput
+  isNot?: Prisma.BlogPostWhereInput
+}
+
 export type BlogPostListRelationFilter = {
   every?: Prisma.BlogPostWhereInput
   some?: Prisma.BlogPostWhereInput
@@ -472,6 +484,20 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type BlogPostCreateNestedOneWithoutViewsInput = {
+  create?: Prisma.XOR<Prisma.BlogPostCreateWithoutViewsInput, Prisma.BlogPostUncheckedCreateWithoutViewsInput>
+  connectOrCreate?: Prisma.BlogPostCreateOrConnectWithoutViewsInput
+  connect?: Prisma.BlogPostWhereUniqueInput
+}
+
+export type BlogPostUpdateOneRequiredWithoutViewsNestedInput = {
+  create?: Prisma.XOR<Prisma.BlogPostCreateWithoutViewsInput, Prisma.BlogPostUncheckedCreateWithoutViewsInput>
+  connectOrCreate?: Prisma.BlogPostCreateOrConnectWithoutViewsInput
+  upsert?: Prisma.BlogPostUpsertWithoutViewsInput
+  connect?: Prisma.BlogPostWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BlogPostUpdateToOneWithWhereWithoutViewsInput, Prisma.BlogPostUpdateWithoutViewsInput>, Prisma.BlogPostUncheckedUpdateWithoutViewsInput>
 }
 
 export type BlogPostCreateNestedManyWithoutTagsInput = {
@@ -512,6 +538,82 @@ export type BlogPostUncheckedUpdateManyWithoutTagsNestedInput = {
   deleteMany?: Prisma.BlogPostScalarWhereInput | Prisma.BlogPostScalarWhereInput[]
 }
 
+export type BlogPostCreateWithoutViewsInput = {
+  id?: string
+  slug: string
+  title: string
+  excerpt?: string | null
+  content?: string | null
+  status?: $Enums.BlogStatus
+  coverImage?: string | null
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  tags?: Prisma.TagCreateNestedManyWithoutBlogPostsInput
+}
+
+export type BlogPostUncheckedCreateWithoutViewsInput = {
+  id?: string
+  slug: string
+  title: string
+  excerpt?: string | null
+  content?: string | null
+  status?: $Enums.BlogStatus
+  coverImage?: string | null
+  publishedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  tags?: Prisma.TagUncheckedCreateNestedManyWithoutBlogPostsInput
+}
+
+export type BlogPostCreateOrConnectWithoutViewsInput = {
+  where: Prisma.BlogPostWhereUniqueInput
+  create: Prisma.XOR<Prisma.BlogPostCreateWithoutViewsInput, Prisma.BlogPostUncheckedCreateWithoutViewsInput>
+}
+
+export type BlogPostUpsertWithoutViewsInput = {
+  update: Prisma.XOR<Prisma.BlogPostUpdateWithoutViewsInput, Prisma.BlogPostUncheckedUpdateWithoutViewsInput>
+  create: Prisma.XOR<Prisma.BlogPostCreateWithoutViewsInput, Prisma.BlogPostUncheckedCreateWithoutViewsInput>
+  where?: Prisma.BlogPostWhereInput
+}
+
+export type BlogPostUpdateToOneWithWhereWithoutViewsInput = {
+  where?: Prisma.BlogPostWhereInput
+  data: Prisma.XOR<Prisma.BlogPostUpdateWithoutViewsInput, Prisma.BlogPostUncheckedUpdateWithoutViewsInput>
+}
+
+export type BlogPostUpdateWithoutViewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tags?: Prisma.TagUpdateManyWithoutBlogPostsNestedInput
+}
+
+export type BlogPostUncheckedUpdateWithoutViewsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tags?: Prisma.TagUncheckedUpdateManyWithoutBlogPostsNestedInput
+}
+
 export type BlogPostCreateWithoutTagsInput = {
   id?: string
   slug: string
@@ -524,6 +626,7 @@ export type BlogPostCreateWithoutTagsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  views?: Prisma.BlogPostViewCreateNestedManyWithoutBlogPostInput
 }
 
 export type BlogPostUncheckedCreateWithoutTagsInput = {
@@ -538,6 +641,7 @@ export type BlogPostUncheckedCreateWithoutTagsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  views?: Prisma.BlogPostViewUncheckedCreateNestedManyWithoutBlogPostInput
 }
 
 export type BlogPostCreateOrConnectWithoutTagsInput = {
@@ -590,6 +694,7 @@ export type BlogPostUpdateWithoutTagsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  views?: Prisma.BlogPostViewUpdateManyWithoutBlogPostNestedInput
 }
 
 export type BlogPostUncheckedUpdateWithoutTagsInput = {
@@ -604,6 +709,7 @@ export type BlogPostUncheckedUpdateWithoutTagsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  views?: Prisma.BlogPostViewUncheckedUpdateManyWithoutBlogPostNestedInput
 }
 
 export type BlogPostUncheckedUpdateManyWithoutTagsInput = {
@@ -627,10 +733,12 @@ export type BlogPostUncheckedUpdateManyWithoutTagsInput = {
 
 export type BlogPostCountOutputType = {
   tags: number
+  views: number
 }
 
 export type BlogPostCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tags?: boolean | BlogPostCountOutputTypeCountTagsArgs
+  views?: boolean | BlogPostCountOutputTypeCountViewsArgs
 }
 
 /**
@@ -650,6 +758,13 @@ export type BlogPostCountOutputTypeCountTagsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.TagWhereInput
 }
 
+/**
+ * BlogPostCountOutputType without action
+ */
+export type BlogPostCountOutputTypeCountViewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BlogPostViewWhereInput
+}
+
 
 export type BlogPostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -664,6 +779,7 @@ export type BlogPostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   updatedAt?: boolean
   deletedAt?: boolean
   tags?: boolean | Prisma.BlogPost$tagsArgs<ExtArgs>
+  views?: boolean | Prisma.BlogPost$viewsArgs<ExtArgs>
   _count?: boolean | Prisma.BlogPostCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["blogPost"]>
 
@@ -712,6 +828,7 @@ export type BlogPostSelectScalar = {
 export type BlogPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "excerpt" | "content" | "status" | "coverImage" | "publishedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["blogPost"]>
 export type BlogPostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tags?: boolean | Prisma.BlogPost$tagsArgs<ExtArgs>
+  views?: boolean | Prisma.BlogPost$viewsArgs<ExtArgs>
   _count?: boolean | Prisma.BlogPostCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BlogPostIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -721,6 +838,7 @@ export type $BlogPostPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   name: "BlogPost"
   objects: {
     tags: Prisma.$TagPayload<ExtArgs>[]
+    views: Prisma.$BlogPostViewPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1129,6 +1247,7 @@ readonly fields: BlogPostFieldRefs;
 export interface Prisma__BlogPostClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tags<T extends Prisma.BlogPost$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BlogPost$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  views<T extends Prisma.BlogPost$viewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.BlogPost$viewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BlogPostViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1583,6 +1702,30 @@ export type BlogPost$tagsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.TagScalarFieldEnum | Prisma.TagScalarFieldEnum[]
+}
+
+/**
+ * BlogPost.views
+ */
+export type BlogPost$viewsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BlogPostView
+   */
+  select?: Prisma.BlogPostViewSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BlogPostView
+   */
+  omit?: Prisma.BlogPostViewOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BlogPostViewInclude<ExtArgs> | null
+  where?: Prisma.BlogPostViewWhereInput
+  orderBy?: Prisma.BlogPostViewOrderByWithRelationInput | Prisma.BlogPostViewOrderByWithRelationInput[]
+  cursor?: Prisma.BlogPostViewWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BlogPostViewScalarFieldEnum | Prisma.BlogPostViewScalarFieldEnum[]
 }
 
 /**

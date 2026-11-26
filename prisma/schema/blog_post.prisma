@@ -19,6 +19,22 @@ model BlogPost {
   updatedAt   DateTime   @updatedAt
   deletedAt   DateTime?
   tags        Tag[]
+  views       BlogPostView[]
 
   @@map("blog_posts")
+}
+
+model BlogPostView {
+  id         String   @id @default(cuid())
+  blogPostId String
+  ipAddress  String
+  location   String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  blogPost BlogPost @relation(fields: [blogPostId], references: [id], onDelete: Cascade)
+
+  @@index([blogPostId, createdAt])
+  @@index([blogPostId, ipAddress])
+  @@map("blog_post_views")
 }

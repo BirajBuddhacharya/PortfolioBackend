@@ -23,6 +23,11 @@ export * from './enums.js';
  */
 export type BlogPost = Prisma.BlogPostModel
 /**
+ * Model BlogPostView
+ * 
+ */
+export type BlogPostView = Prisma.BlogPostViewModel
+/**
  * Model Contact
  * 
  */
