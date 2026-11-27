@@ -12,192 +12,8 @@ import * as bcrypt from 'bcrypt';
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
-async function seedAdmin() {
-  const email = process.env.ADMIN_EMAIL;
-  const password = process.env.ADMIN_PASSWORD;
-
-  if (!email || !password) {
-    console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env');
-    process.exit(1);
-  }
-
-  const existing = await prisma.user.findFirst({ where: { email } });
-
-  if (!existing) {
-    const hashed = await bcrypt.hash(password, 10);
-    await prisma.user.create({
-      data: { email, password: hashed, name: 'Admin', role: RoleEnum.ADMIN },
-    });
-    console.log(`Admin created: ${email}`);
-  } else {
-    console.log(`Admin already exists: ${email}`);
-  }
-}
-
-async function seedProfile() {
-  await prisma.profile.upsert({
-    where: { id: 1 },
-    create: {
-      id: 1,
-      headline: 'ML Engineer & Full-stack Developer',
-      coverImage: null,
-      paragraphs: [
-        'I build systems that sit at the intersection of machine learning and product engineering — from intent recognition pipelines to the REST APIs and React frontends that ship them.',
-        "Over the past few years I've shipped ERP systems, recommendation engines, and client-facing products for teams that needed both the ML and the plumbing done right.",
-      ],
-      facts: [
-        { k: 'Based in', v: 'Kathmandu, Nepal' },
-        { k: 'Focus', v: 'ML + full-stack' },
-        { k: 'Currently', v: 'DalloTech' },
-        { k: 'Open to', v: 'Freelance & full-time' },
-      ],
-      stats: [
-        { value: '3+', label: 'years experience' },
-        { value: '12+', label: 'projects shipped' },
-        { value: '8+', label: 'clients served' },
-        { value: '25+', label: 'technologies' },
-      ],
-      ticker: [
-        'Python',
-        'FastAPI',
-        'React',
-        'PyTorch',
-        'LangChain',
-        'PostgreSQL',
-        'Docker',
-        'TypeScript',
-        'Next.js',
-        'TensorFlow',
-      ],
-      name: 'Biraj Buddhacharya',
-      avatarImage: null,
-      location: 'Kathmandu, Nepal',
-      ctaLabel: 'Hire me',
-      footerNote: 'built from scratch',
-    },
-    // Site-identity fields are always ensured on re-seed (so this fix backfills an
-    // already-existing row); richer content fields above are seed-once only.
-    update: {
-      name: 'Biraj Buddhacharya',
-      location: 'Kathmandu, Nepal',
-      ctaLabel: 'Hire me',
-      footerNote: 'built from scratch',
-    },
-  });
-  console.log('Profile seeded');
-}
-
-async function seedContactLinks() {
-  if (await prisma.contactLink.count()) return;
-  await prisma.contactLink.createMany({
-    data: [
-      {
-        label: 'Email',
-        value: 'hello@example.com',
-        href: 'mailto:hello@example.com',
-        order: 0,
-      },
-      {
-        label: 'GitHub',
-        value: 'github.com/example',
-        href: 'https://github.com/example',
-        order: 1,
-      },
-      {
-        label: 'LinkedIn',
-        value: 'linkedin.com/in/example',
-        href: 'https://linkedin.com/in/example',
-        order: 2,
-      },
-      {
-        label: 'Twitter',
-        value: '@example',
-        href: 'https://twitter.com/example',
-        order: 3,
-      },
-    ],
-  });
-  console.log('Contact links seeded');
-}
-
-async function seedResumeItems() {
-  if (await prisma.resumeItem.count()) return;
-  await prisma.resumeItem.createMany({
-    data: [
-      {
-        section: ResumeSectionEnum.EXPERIENCE,
-        order: 0,
-        title: 'ML Engineer & Full-stack Dev',
-        organization: 'DalloTech',
-        period: '2023 — present',
-        location: 'Kathmandu, NPL',
-        points: [
-          'Building core AI R&D for an analytics platform — intent recognition, recommendation engine, and query generation.',
-          'Developed a full ERP system covering inventory, billing, and reporting.',
-          'Designed and shipped REST APIs powering both internal tools and client-facing products.',
-        ],
-      },
-      {
-        section: ResumeSectionEnum.EXPERIENCE,
-        order: 1,
-        title: 'Freelance Developer',
-        organization: 'Self-employed',
-        period: '2022 — 2023',
-        location: 'Remote',
-        points: [
-          'Built an event management platform with real-time ticketing and QR-code check-in.',
-          'Developed an ordering system with recommendation features for a restaurant chain.',
-          'Delivered ML prototypes for 3 clients: sound classification, document similarity, churn prediction.',
-        ],
-      },
-      {
-        section: ResumeSectionEnum.EDUCATION,
-        order: 0,
-        title: 'B.Sc. Computer Science',
-        organization: 'Tribhuvan University',
-        period: '2019 — 2023',
-        location: 'Kathmandu, NPL',
-        body: 'Focused on machine learning, distributed systems, and software engineering practices.',
-      },
-      {
-        section: ResumeSectionEnum.CERTIFICATION,
-        order: 0,
-        title: 'Deep Learning Specialization',
-        organization: 'DeepLearning.AI',
-        period: '2022',
-        body: 'Neural networks, CNNs, sequence models.',
-      },
-      {
-        section: ResumeSectionEnum.CERTIFICATION,
-        order: 1,
-        title: 'AWS Certified Developer',
-        organization: 'Amazon Web Services',
-        period: '2023',
-      },
-      {
-        section: ResumeSectionEnum.SKILL,
-        order: 0,
-        title: 'Languages',
-        body: 'Python, TypeScript, Go',
-      },
-      {
-        section: ResumeSectionEnum.SKILL,
-        order: 1,
-        title: 'ML/AI',
-        body: 'PyTorch, scikit-learn, LangChain, TensorFlow',
-      },
-      {
-        section: ResumeSectionEnum.SKILL,
-        order: 2,
-        title: 'Backend & Infra',
-        body: 'FastAPI, NestJS, PostgreSQL, Docker, Redis',
-      },
-    ],
-  });
-  console.log('Resume items seeded');
-}
-
 function tagConnect(names: string[]) {
+  if (!names.length) return undefined;
   return {
     connectOrCreate: names.map((name) => ({
       where: { name },
@@ -206,61 +22,903 @@ function tagConnect(names: string[]) {
   };
 }
 
-async function seedBlogPosts() {
-  if (await prisma.blogPost.count()) return;
-  const now = Date.now();
-  const day = 86400000;
-  await Promise.all([
-    prisma.blogPost.create({
-      data: {
-        slug: 'load-balancing-strategies-in-go',
-        title: 'Load balancing strategies in Go',
-        excerpt:
-          'A walkthrough of round-robin, least-connections, and consistent hashing implemented from scratch in Go.',
-        content: `Load balancing distributes traffic across a pool of backends. The strategy you pick decides how evenly that traffic lands — and how badly things degrade when one backend gets slow.
+async function seedUsers() {
+  const envEmail = process.env.ADMIN_EMAIL;
+  const password = process.env.ADMIN_PASSWORD;
 
-## Round robin
+  if (!envEmail || !password) {
+    console.error('ADMIN_EMAIL and ADMIN_PASSWORD must be set in .env');
+    process.exit(1);
+  }
 
-The simplest option: hand each request to the next backend in line.
+  const admins: { email: string; name: string }[] = [
+    { email: 'admin@gmail.com', name: 'Admin' },
+    { email: 'birajbuddhacharya@gmail.com', name: 'Biraj Buddhacharya' },
+  ];
 
-\`\`\`go
-func (p *Pool) Next() *Backend {
-    i := atomic.AddUint64(&p.counter, 1)
-    return p.backends[i%uint64(len(p.backends))]
+  if (!admins.some((a) => a.email.toLowerCase() === envEmail.toLowerCase())) {
+    admins.push({ email: envEmail, name: 'Admin' });
+  }
+
+  for (const admin of admins) {
+    const existing = await prisma.user.findFirst({
+      where: { email: admin.email },
+    });
+
+    if (!existing) {
+      const hashed = await bcrypt.hash(password, 12);
+      await prisma.user.create({
+        data: {
+          email: admin.email,
+          password: hashed,
+          name: admin.name,
+          role: RoleEnum.ADMIN,
+        },
+      });
+      console.log(`Admin created: ${admin.email}`);
+    } else {
+      console.log(`Admin already exists: ${admin.email}`);
+    }
+  }
 }
-\`\`\`
 
-It assumes every request costs the same and every backend is equally fast. Both assumptions break under real traffic.
+async function seedProfile() {
+  const profileData = {
+    name: 'Biraj Buddhacharya',
+    headline: 'AI Engineer & Full-stack Developer',
+    heroDescription:
+      'Machine learning engineer and full-stack developer. I build backends that think — RAG chatbots, recommendation engines and analytics systems — and the interfaces that make them usable.',
+    location: 'Kathmandu, Nepal',
+    avatarImage:
+      'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790610564/portfolio/images/rva8ijw8luepbjfi9v4a.jpg',
+    coverImage:
+      'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790788362/portfolio/images/wvcyvttqxjp5cnoaafxj.png',
+    paragraphs: [
+      'I build systems that sit at the intersection of machine learning and product engineering, from intent recognition pipelines to the REST APIs and React frontends that ship them.',
+      "Over the past few years I've shipped ERP systems, recommendation engines, and client-facing products for teams that needed both the ML and the plumbing done right.",
+    ],
+    facts: [
+      { k: 'Based in', v: 'Kathmandu, Nepal' },
+      { k: 'Focus', v: 'AI + Full-stack' },
+      { k: 'Currently', v: 'Dallotech' },
+      { k: 'Open to', v: 'Freelance & full-time' },
+    ],
+    stats: [],
+    ticker: [
+      'TypeScript',
+      'NLP',
+      'LangChain',
+      'LangGraph',
+      'Python',
+      'PyTorch',
+      'HuggingFace',
+      'React',
+      'NextJS',
+      'NestJS',
+      'Express',
+      'Postgres',
+      'Redis',
+      'BullMQ',
+      'Nginx',
+      'Docker',
+    ],
+    ctaLabel: 'Hire me',
+    footerNote: 'built from scratch',
+    resumePdfUrl:
+      'https://res.cloudinary.com/dm3mmquj1/raw/upload/v1790706747/portfolio/resumes/qdteraglrrrfkjurbjnb.pdf',
+    emailNotifications: true,
+  };
 
-## Least connections
+  await prisma.profile.upsert({
+    where: { id: 1 },
+    create: {
+      id: 1,
+      ...profileData,
+    },
+    update: profileData,
+  });
+  console.log('Profile seeded');
+}
 
-Track in-flight requests per backend and send the next one to whoever is least busy. This handles uneven request costs far better than round robin.
+async function seedTags() {
+  // Orphan duplicate tag "DataProcessing" intentionally omitted.
+  const tags = [
+    {
+      id: 'cmutkl418000004jnwt57y0i9',
+      name: 'Analytics',
+      color: null,
+      createdAt: '2026-10-04T08:39:36.620Z',
+    },
+    {
+      id: 'cmutklcxx000104jnitgtsbpo',
+      name: 'Redux',
+      color: null,
+      createdAt: '2026-10-04T08:39:48.165Z',
+    },
+    {
+      id: 'cmutklh6f000204jni6ed6ypa',
+      name: 'NextJS',
+      color: null,
+      createdAt: '2026-10-04T08:39:53.655Z',
+    },
+    {
+      id: 'cmuy8j7z4000004l8fuvjzcrx',
+      name: 'CRM',
+      color: null,
+      createdAt: '2026-10-07T15:01:03.904Z',
+    },
+    {
+      id: 'cmuy8l69a000004lbhcocxne1',
+      name: 'ExpressJS',
+      color: null,
+      createdAt: '2026-10-07T15:02:34.990Z',
+    },
+    {
+      id: 'cmuyb5utr000004jwfugjm1jt',
+      name: 'RAG',
+      color: null,
+      createdAt: '2026-10-07T16:14:39.183Z',
+    },
+    {
+      id: 'cmuybehfs000004l8rsa2q4do',
+      name: 'Flask',
+      color: null,
+      createdAt: '2026-10-07T16:21:21.736Z',
+    },
+    {
+      id: 'cmv91ezyn000008kz8ute199z',
+      name: 'PyTorch',
+      color: null,
+      createdAt: '2026-10-15T04:27:17.519Z',
+    },
+    {
+      id: 'cmv91f5q9000007jxg6c4kdbk',
+      name: 'CV',
+      color: null,
+      createdAt: '2026-10-15T04:27:24.993Z',
+    },
+    {
+      id: 'cmv91fdif000107jxy6jeci9d',
+      name: 'ML',
+      color: null,
+      createdAt: '2026-10-15T04:27:35.079Z',
+    },
+    {
+      id: 'cmv91jpal000007l5mh5g0nre',
+      name: 'ScikitLearn',
+      color: null,
+      createdAt: '2026-10-15T04:30:56.973Z',
+    },
+    {
+      id: 'cmv91ok0j000107l2ksgt8snt',
+      name: 'Data Processing',
+      color: null,
+      createdAt: '2026-10-15T04:34:43.411Z',
+    },
+    {
+      id: 'cmv920fdj000007l7m8kwjgvg',
+      name: 'Khalti',
+      color: null,
+      createdAt: '2026-10-15T04:43:57.272Z',
+    },
+  ];
 
-> The tradeoff is bookkeeping — you now need accurate, concurrent counters on the hot path.
-
-## Consistent hashing
-
-When backends hold per-key state, you want the same key to land on the same backend. A hash ring keeps that stable even as nodes join and leave:
-
-- Each backend gets several virtual nodes on the ring
-- A key hashes to a position and walks clockwise to the first node
-- Adding a node only remaps the keys in its arc, not the whole space
-
-## Picking one
-
-Start with round robin. Move to least connections when request costs diverge. Reach for consistent hashing only when backends are stateful — it is the most complex of the three and the easiest to get subtly wrong.`,
-        tags: tagConnect(['go', 'systems', 'networking']),
-        status: BlogStatus.ACTIVE,
-        publishedAt: new Date(now - 20 * day),
+  for (const tag of tags) {
+    await prisma.tag.upsert({
+      where: { name: tag.name },
+      create: {
+        id: tag.id,
+        name: tag.name,
+        color: tag.color,
+        createdAt: new Date(tag.createdAt),
       },
-    }),
-    prisma.blogPost.create({
-      data: {
-        slug: 'e-governance-in-nepal-what-actually-ships',
-        title: 'E-governance in Nepal: what actually ships',
-        excerpt:
-          'Notes from building government-facing platforms in a low-bandwidth, high-friction environment.',
-        content: `Government software has different constraints than consumer software. The users are not optional, the network is not fast, and the failure mode is someone not getting a service they are entitled to.
+      update: {},
+    });
+  }
+  console.log('Tags seeded');
+}
+
+async function seedGallery() {
+  const items = [
+    {
+      id: 'cmv927oe0000407l27htot2q1',
+      publicId: 'portfolio/images/jkxe8z4mszhcd0abnvfg',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039774/portfolio/images/jkxe8z4mszhcd0abnvfg.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'RiskVision screenshot 2',
+      folder: 'portfolio/images',
+      bytes: 121382,
+      width: 2478,
+      height: 1359,
+      createdAt: '2026-10-15T04:49:35.544Z',
+    },
+    {
+      id: 'cmv926ukj000307l2qfbmltga',
+      publicId: 'portfolio/images/pjjih1lgduuum3pdjcmc',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039736/portfolio/images/pjjih1lgduuum3pdjcmc.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'RiskVision cover image',
+      folder: 'portfolio/images',
+      bytes: 165999,
+      width: 2478,
+      height: 1359,
+      createdAt: '2026-10-15T04:48:56.899Z',
+    },
+    {
+      id: 'cmv926hwg000207l245jd356k',
+      publicId: 'portfolio/images/rhcmuh5bovdaykybzu5e',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039719/portfolio/images/rhcmuh5bovdaykybzu5e.png',
+      format: 'png',
+      type: 'image',
+      alt: 'RiskVision screenshot 1',
+      folder: 'portfolio/images',
+      bytes: 53709,
+      width: 2478,
+      height: 1359,
+      createdAt: '2026-10-15T04:48:40.480Z',
+    },
+    {
+      id: 'cmv91xw1l000008l0j692cbk2',
+      publicId: 'portfolio/images/mfvmheq927aeflrac8qg',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039318/portfolio/images/mfvmheq927aeflrac8qg.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Eventify cover image',
+      folder: 'portfolio/images',
+      bytes: 214929,
+      width: 2478,
+      height: 1359,
+      createdAt: '2026-10-15T04:41:58.906Z',
+    },
+    {
+      id: 'cmv8590rx000008lbhmlazcyo',
+      publicId: 'portfolio/images/q4haw4b9w9tn7rq4fwrv',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1791984409/portfolio/images/q4haw4b9w9tn7rq4fwrv.png',
+      format: 'png',
+      type: 'image',
+      alt: 'Tathyanka cover image',
+      folder: 'portfolio/images',
+      bytes: 94943,
+      width: 1767,
+      height: 1482,
+      createdAt: '2026-10-14T13:26:50.925Z',
+    },
+    {
+      id: 'cmv855ckj000008l3si2n6ue4',
+      publicId: 'portfolio/images/xad6sfqktfjbekxdqvhn',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1791984238/portfolio/images/xad6sfqktfjbekxdqvhn.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Jeevan Vigyan cover image',
+      folder: 'portfolio/images',
+      bytes: 215574,
+      width: 1400,
+      height: 1000,
+      createdAt: '2026-10-14T13:23:59.587Z',
+    },
+    {
+      id: 'cmupqv0mi000004jv9aj7lkhf',
+      publicId: 'portfolio/images/ytoz1y6urb9wzwviyzbv',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790871850/portfolio/images/ytoz1y6urb9wzwviyzbv.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Jeevan Vigyan gallery image',
+      folder: 'portfolio/images',
+      bytes: 409647,
+      width: 2468,
+      height: 1399,
+      createdAt: '2026-10-01T16:24:11.754Z',
+    },
+    {
+      id: 'cmuowli3r000004k15d25t05m',
+      publicId: 'portfolio/images/sui9lduxapr0jmxeppq6',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790821017/portfolio/images/sui9lduxapr0jmxeppq6.png',
+      format: 'png',
+      type: 'image',
+      alt: 'Portfolio project image',
+      folder: 'portfolio/images',
+      bytes: 119406,
+      width: 2483,
+      height: 1397,
+      createdAt: '2026-10-01T02:16:59.367Z',
+    },
+    {
+      id: 'cmuod5l7r000004jrruz0cdo2',
+      publicId: 'portfolio/images/wvcyvttqxjp5cnoaafxj',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790788362/portfolio/images/wvcyvttqxjp5cnoaafxj.png',
+      format: 'png',
+      type: 'image',
+      alt: 'Portfolio hero cover image',
+      folder: 'portfolio/images',
+      bytes: 469457,
+      width: 2048,
+      height: 1360,
+      createdAt: '2026-09-30T17:12:44.199Z',
+    },
+    {
+      id: 'cmuo4530f000004lb6o5tflxb',
+      publicId: 'portfolio/images/t7qpik2l8nso51liulet',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790773223/portfolio/images/t7qpik2l8nso51liulet.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Portfolio image asset',
+      folder: 'portfolio/images',
+      bytes: 197964,
+      width: 1024,
+      height: 1024,
+      createdAt: '2026-09-30T13:00:24.063Z',
+    },
+    {
+      id: 'cmunr9cu4000004l6tjt24j2j',
+      publicId: 'portfolio/images/emgsensu6jm73ghe82r0',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790751587/portfolio/images/emgsensu6jm73ghe82r0.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Portfolio image asset',
+      folder: 'portfolio/images',
+      bytes: 78461,
+      width: 1200,
+      height: 675,
+      createdAt: '2026-09-30T06:59:48.412Z',
+    },
+    {
+      id: 'cmunr4vdq000004ldv8eyywp0',
+      publicId: 'portfolio/images/pg1soo7xgbbtyhkl8mub',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790751377/portfolio/images/pg1soo7xgbbtyhkl8mub.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Portfolio image asset',
+      folder: 'portfolio/images',
+      bytes: 78461,
+      width: 1200,
+      height: 675,
+      createdAt: '2026-09-30T06:56:19.166Z',
+    },
+    {
+      id: 'cmun0qrjn000004jtiqpo8pw3',
+      publicId: 'portfolio/resumes/Biraj_CV.pdf_1790707050613.pdf',
+      url: 'https://res.cloudinary.com/dm3mmquj1/raw/upload/v1790707050/portfolio/resumes/Biraj_CV.pdf_1790707050613.pdf',
+      format: 'pdf',
+      type: 'pdf',
+      alt: 'Biraj Buddhacharya CV',
+      folder: 'portfolio/resumes',
+      bytes: 45800,
+      width: null,
+      height: null,
+      createdAt: '2026-09-29T18:37:30.995Z',
+    },
+    {
+      id: 'cmun0k9sj000004ic7yan77hp',
+      publicId: 'portfolio/resumes/qdteraglrrrfkjurbjnb.pdf',
+      url: 'https://res.cloudinary.com/dm3mmquj1/raw/upload/v1790706747/portfolio/resumes/qdteraglrrrfkjurbjnb.pdf',
+      format: 'pdf',
+      type: 'pdf',
+      alt: 'Biraj Buddhacharya CV',
+      folder: 'portfolio/resumes',
+      bytes: 45800,
+      width: null,
+      height: null,
+      createdAt: '2026-09-29T18:32:28.051Z',
+    },
+    {
+      id: 'cmumzip65000004l231xwcv6z',
+      publicId: 'portfolio/resumes/kkmxonnh81k63rznsaoz.pdf',
+      url: 'https://res.cloudinary.com/dm3mmquj1/raw/upload/v1790704994/portfolio/resumes/kkmxonnh81k63rznsaoz.pdf',
+      format: 'pdf',
+      type: 'pdf',
+      alt: 'Biraj Buddhacharya CV',
+      folder: 'portfolio/resumes',
+      bytes: 45800,
+      width: null,
+      height: null,
+      createdAt: '2026-09-29T18:03:15.053Z',
+    },
+    {
+      id: 'cmulgxdgt000004l8qamd1g73',
+      publicId: 'portfolio/images/aethkiomw0vorgcivucl',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790613299/portfolio/images/aethkiomw0vorgcivucl.png',
+      format: 'png',
+      type: 'image',
+      alt: 'Portfolio project screenshot',
+      folder: 'portfolio/images',
+      bytes: 54964,
+      width: 2417,
+      height: 1374,
+      createdAt: '2026-09-28T16:35:00.846Z',
+    },
+    {
+      id: 'cmulfar0c000004jq1zsv1r6y',
+      publicId: 'portfolio/images/rva8ijw8luepbjfi9v4a',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790610564/portfolio/images/rva8ijw8luepbjfi9v4a.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Biraj Buddhacharya',
+      folder: 'portfolio/images',
+      bytes: 97594,
+      width: 1366,
+      height: 768,
+      createdAt: '2026-09-28T15:49:25.693Z',
+    },
+    {
+      id: 'cmuldaqy6000004lhv6xyiqps',
+      publicId: 'portfolio/images/n9cbl2xdqnm3cmdzdpl8',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790607205/portfolio/images/n9cbl2xdqnm3cmdzdpl8.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Portfolio project image',
+      folder: 'portfolio/images',
+      bytes: 221976,
+      width: 2346,
+      height: 1218,
+      createdAt: '2026-09-28T14:53:26.382Z',
+    },
+    {
+      id: 'cmulcgo9j000004l5pt3w115s',
+      publicId: 'portfolio/resumes/ezyv3pa0jumcj0lclkfc.pdf',
+      url: 'https://res.cloudinary.com/dm3mmquj1/raw/upload/v1790605802/portfolio/resumes/ezyv3pa0jumcj0lclkfc.pdf',
+      format: 'pdf',
+      type: 'pdf',
+      alt: 'Biraj Buddhacharya CV',
+      folder: 'portfolio/resumes',
+      bytes: 45800,
+      width: null,
+      height: null,
+      createdAt: '2026-09-28T14:30:03.223Z',
+    },
+    {
+      id: 'cmuk4kaqc000004jm4oib4wzy',
+      publicId: 'portfolio/images/bupjd80tio2zusr9sgrp',
+      url: 'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790532068/portfolio/images/bupjd80tio2zusr9sgrp.jpg',
+      format: 'jpg',
+      type: 'image',
+      alt: 'Portfolio image asset',
+      folder: 'portfolio/images',
+      bytes: 78461,
+      width: 1200,
+      height: 675,
+      createdAt: '2026-09-27T18:01:09.204Z',
+    },
+  ];
+
+  for (const item of items) {
+    await prisma.gallery.upsert({
+      where: { publicId: item.publicId },
+      create: {
+        id: item.id,
+        publicId: item.publicId,
+        url: item.url,
+        format: item.format,
+        type: item.type,
+        alt: item.alt,
+        folder: item.folder,
+        bytes: item.bytes,
+        width: item.width,
+        height: item.height,
+        createdAt: new Date(item.createdAt),
+      },
+      update: {
+        alt: item.alt,
+      },
+    });
+  }
+  console.log('Gallery seeded');
+}
+
+async function seedResumeItems() {
+  if (await prisma.resumeItem.count()) {
+    console.log('Resume items already exist, skipping');
+    return;
+  }
+
+  await prisma.resumeItem.createMany({
+    data: [
+      {
+        id: 'cmujtxuzi0004uwjujtct6gdb',
+        section: ResumeSectionEnum.EXPERIENCE,
+        order: 0,
+        title: 'AI Engineer & Full-stack Dev',
+        organization: 'DalloTech',
+        period: '2025 - present',
+        location: 'Kathmandu, Nepal',
+        body: null,
+        points: [
+          'Building core AI R&D for an analytics platform — intent recognition, recommendation engine, and query generation.',
+          'Developed a full ERP system covering inventory, billing, and reporting.',
+          'Designed and shipped REST APIs powering both internal tools and client-facing products.',
+        ],
+        createdAt: new Date('2026-09-27T13:03:46.206Z'),
+      },
+      {
+        id: 'cmujtxuzi0005uwju7c2lldnd',
+        section: ResumeSectionEnum.EXPERIENCE,
+        order: 1,
+        title: 'Freelance Developer',
+        organization: 'Self-employed',
+        period: '2024 - 2025',
+        location: 'Remote',
+        body: null,
+        points: [
+          'Built an event management platform with real-time ticketing and QR-code check-in.',
+          'Developed an ordering system with recommendation features for a restaurant chain.',
+          'Delivered ML prototypes for 3 clients: sound classification, document similarity, churn prediction.',
+        ],
+        createdAt: new Date('2026-09-27T13:03:46.206Z'),
+      },
+      {
+        id: 'cmulf8m6s000004jumfa1p9r3',
+        section: ResumeSectionEnum.EXPERIENCE,
+        order: 2,
+        title: 'DataScience Intern',
+        organization: 'Mindrisers Institution of Technology',
+        period: '2024 · 3 months',
+        location: 'Kathmandu, Nepal',
+        body: null,
+        points: [
+          'Applied Python, Pandas, NumPy, Scikit-learn, and data visualization techniques to analyze datasets and build machine learning models. Developed practical projects involving data preprocessing, exploratory analysis, classification, and predictive modeling.',
+        ],
+        createdAt: new Date('2026-09-28T15:47:46.132Z'),
+      },
+      {
+        id: 'cmujtxuzi0006uwjushlnej1q',
+        section: ResumeSectionEnum.EDUCATION,
+        order: 0,
+        title: 'B.Sc. Information Technology',
+        organization: 'Techspire College, Asia Pacific University',
+        period: '2024-Current',
+        location: 'Kathmandu, Nepal',
+        body: 'Focused on machine learning, distributed systems, and software engineering practices.',
+        points: [],
+        createdAt: new Date('2026-09-27T13:03:46.206Z'),
+      },
+      {
+        id: 'cmulcfca7000004i6a479mhvq',
+        section: ResumeSectionEnum.CERTIFICATION,
+        order: 0,
+        title: 'Data Science Certification',
+        organization: 'Mindrisers Institution of Technology',
+        period: '2024 - 6 Months',
+        location: 'Kathmandu, Nepal',
+        body: 'Completed hands-on training in Python, data analysis, machine learning, data visualization, and applied AI through practical projects',
+        points: [],
+        createdAt: new Date('2026-09-28T14:29:01.039Z'),
+      },
+      {
+        id: 'cmujtxuzi0009uwjueumfn8z7',
+        section: ResumeSectionEnum.SKILL,
+        order: 0,
+        title: 'Languages',
+        organization: null,
+        period: null,
+        location: null,
+        body: 'Python, TypeScript',
+        points: [],
+        createdAt: new Date('2026-09-27T13:03:46.206Z'),
+      },
+      {
+        id: 'cmujtxuzi000auwjumypkldw1',
+        section: ResumeSectionEnum.SKILL,
+        order: 1,
+        title: 'ML/AI',
+        organization: null,
+        period: null,
+        location: null,
+        body: 'PyTorch, scikit-learn, LangChain, TensorFlow, LangGraph, HuggingFace, Llama CPP',
+        points: [],
+        createdAt: new Date('2026-09-27T13:03:46.206Z'),
+      },
+      {
+        id: 'cmujtxuzi000buwjuud6dszw7',
+        section: ResumeSectionEnum.SKILL,
+        order: 2,
+        title: 'Backend & Infra',
+        organization: null,
+        period: null,
+        location: null,
+        body: 'FastAPI, NestJS, PostgreSQL, Docker, Redis',
+        points: [],
+        createdAt: new Date('2026-09-27T13:03:46.206Z'),
+      },
+    ],
+  });
+  console.log('Resume items seeded');
+}
+
+async function seedContactLinks() {
+  if (await prisma.contactLink.count()) {
+    console.log('Contact links already exist, skipping');
+    return;
+  }
+
+  await prisma.contactLink.createMany({
+    data: [
+      {
+        id: 'cmujtxuqv0000uwjusu50kl1o',
+        label: 'Email',
+        value: 'birajbuddhacharya@gmail.com',
+        href: 'mailto:birajbuddhacharya@gmail.com',
+        order: 0,
+      },
+      {
+        id: 'cmujtxuqv0001uwjuiibkj3p1',
+        label: 'GitHub',
+        value: 'github.com/birajbuddhacharya',
+        href: 'https://github.com/birajbuddhacharya',
+        order: 1,
+      },
+      {
+        id: 'cmujtxuqv0002uwju8x38ccxo',
+        label: 'LinkedIn',
+        value: 'linkedin.com/in/biraj-buddhacharya',
+        href: 'https://linkedin.com/in/biraj-buddhacharya',
+        order: 2,
+      },
+    ],
+  });
+  console.log('Contact links seeded');
+}
+
+async function seedProjects() {
+  const projects = [
+    {
+      id: 'cmupohbxg000604gwbkkxts24',
+      slug: 'jeevan-vigyan',
+      title: 'Jeevan Vigyan',
+      blurb:
+        'Comprehensive Content and Volunteer Management System for a spiritual and yoga organization.',
+      summary:
+        'An end-to-end ERP featuring online schedule booking and a dedicated volunteer lifecycle management platform, complete with digital IDs and administrative assignment tools.',
+      content: `## Background
+Jeevan Vigyan is a spiritual organization focused on yoga and well-being. They required a robust infrastructure to handle their growing community operations, specifically around schedule booking and volunteer coordination.
+
+## System Capabilities
+I developed a complete Content Management System (CMS) that prominently features an advanced Volunteer Management module. The public-facing portal allows users to seamlessly register as volunteers. 
+
+On the administrative side, the system handles approval workflows, automatically assigns volunteers to specific events and tasks, and generates digital volunteer IDs and certificates. I was additionally responsible for the ongoing maintenance and stability of the overall platform.`,
+      year: '2025',
+      status: ProjectStatus.ACTIVE,
+      gallery: [
+        'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790871850/portfolio/images/ytoz1y6urb9wzwviyzbv.jpg',
+      ],
+      metrics: [
+        { label: 'volunteer system', value: 'Digital ID' },
+        { label: 'system architecture', value: 'Full CRM' },
+        { label: 'task assignment', value: 'Automated' },
+      ],
+      live: 'https://jeevanvigyan.com',
+      repo: null,
+      coverImage:
+        'https://res.cloudinary.com/dm3mmquj1/image/upload/v1791984238/portfolio/images/xad6sfqktfjbekxdqvhn.jpg',
+      coverHeight: 220,
+      coverAccent: '#D32F2F',
+      coverColor: '#000000',
+      tagNames: ['NextJS', 'CRM', 'ExpressJS'],
+      createdAt: '2026-10-01T15:17:33.988Z',
+    },
+    {
+      id: 'cmupo8jzg000004jx8f2j3fv8',
+      slug: 'tathyanka-2',
+      title: 'Tathyanka',
+      blurb:
+        'Analytics platform providing services, visualization, and data analysis for stock, banking, economics, and insurance sectors.',
+      summary:
+        'Tathyanka is an advanced analytics company focused on financial and insurance data, enabling users to analyze life and non-life insurance metrics through interactive visualizations.',
+      content: `## Overview
+Tathyanka is a comprehensive analytics company providing actionable insights, data visualizations, and in-depth analysis for stock, banking, economics, and insurance sectors. 
+
+## My Role
+I was responsible for architecting and building the life and non-life insurance analysis modules. By utilizing Apex Charts and Ant Design on the frontend, I developed interactive dashboards that allow stakeholders to easily parse complex financial data. The state was managed using Redux, with Next.js serving the UI and Express.js powering the backend data aggregation.`,
+      year: '2025',
+      status: ProjectStatus.ACTIVE,
+      gallery: [],
+      metrics: [
+        { label: 'data points processed', value: '1M+' },
+        { label: 'financial sectors covered', value: '4' },
+        { label: 'visualization dashboards', value: 'Interactive' },
+      ],
+      live: 'https://tathyanka.org',
+      repo: null,
+      coverImage:
+        'https://res.cloudinary.com/dm3mmquj1/image/upload/v1791984409/portfolio/images/q4haw4b9w9tn7rq4fwrv.png',
+      coverHeight: 220,
+      coverAccent: '#2563EB',
+      coverColor: '#F8FAFC',
+      tagNames: ['Analytics', 'Redux', 'NextJS'],
+      createdAt: '2026-10-01T15:10:44.524Z',
+    },
+    {
+      id: 'cmupoav9b000204gw8u9skv4h',
+      slug: 'breedvision',
+      title: 'BreedVision',
+      blurb:
+        'Computer vision model identifying dog breeds with sub-500ms latency using ResNet50 and YOLOv5.',
+      summary:
+        'An open-source, MIT-licensed deep learning project that classifies dog breeds using transfer learning and custom data scraping.',
+      content: `## Architecture
+BreedVision leverages transfer learning from a pre-trained ResNet50 architecture integrated with YOLOv5 for precise image localization. The final layers of the network were modified and retrained using a softmax activation to match the specific number of target breeds.
+
+## Data Pipeline
+Training data was entirely custom-sourced. Using the Google Image Search API, thousands of dog images were programmatically scraped, cleaned, and labeled to build a robust training dataset capable of high-accuracy predictions under a strict latency budget.`,
+      year: '2024',
+      status: ProjectStatus.ACTIVE,
+      gallery: [],
+      metrics: [
+        { label: 'inference latency', value: '< 500ms' },
+        { label: 'scraped dataset', value: 'Custom' },
+        { label: 'open source license', value: 'MIT' },
+      ],
+      live: null,
+      repo: 'https://github.com/birajbuddhacharya/breedvision',
+      coverImage: null,
+      coverHeight: 200,
+      coverAccent: '#F59E0B',
+      coverColor: '#78350F',
+      tagNames: ['PyTorch', 'CV', 'ML', 'Data Processing'],
+      createdAt: '2026-10-01T15:12:32.447Z',
+    },
+    {
+      id: 'cmupoebtm000504gw1p973h5w',
+      slug: 'eventify',
+      title: 'Eventify',
+      blurb:
+        'Dynamic event management system featuring RAG-based AI search, digital ticketing, and role-based access.',
+      summary:
+        'A comprehensive full-stack solution built for a Rotaract club, enabling seamless event posting, AI-powered query resolution, and secure online payments.',
+      content: `## Core Features
+Eventify streamlines event operations from discovery to ticket verification. The platform includes a RAG-powered chatbot utilizing FAISS and the Google Gemini API to instantly answer user questions about event details. 
+
+## Ticketing & Admin
+Users can seamlessly book tickets online through the Khalti payment gateway, receiving digital tickets. On the management side, the system provides a robust administrative dashboard featuring Framer Motion animations. It incorporates a dynamic role-based access control system, ensuring branch clubs can manage their specific resources while super admins maintain global oversight.`,
+      year: '2024',
+      status: ProjectStatus.ACTIVE,
+      gallery: [],
+      metrics: [
+        { label: 'payment gateway', value: 'Khalti' },
+        { label: 'integrated chatbot', value: 'RAG' },
+        { label: 'admin permissions', value: 'Role-based' },
+      ],
+      live: null,
+      repo: 'https://github.com/birajbuddhacharya/eventify',
+      coverImage:
+        'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039318/portfolio/images/mfvmheq927aeflrac8qg.jpg',
+      coverHeight: 240,
+      coverAccent: '#8B5CF6',
+      coverColor: '#1C1917',
+      tagNames: ['NextJS', 'RAG', 'Flask', 'Khalti'],
+      createdAt: '2026-10-01T15:15:13.882Z',
+    },
+    {
+      id: 'cmulevdiv000004js68qba60m',
+      slug: 'riskvision',
+      title: 'RiskVision',
+      blurb:
+        'Predictive ML model with 80%+ accuracy for assessing stroke and heart disease risk from clinical data.',
+      summary:
+        'RiskVision predicts stroke and heart disease risk using clinical features. The model was trained on public health datasets and achieves over 80% accuracy on held-out test data.',
+      content: `## Overview
+RiskVision is an advanced machine learning project designed to evaluate and predict individual health risks for chronic conditions, specifically focusing on **stroke and heart disease assessment**. Built with a strong emphasis on preventative healthcare and data-driven insights, the model achieves over **80% predictive accuracy** by analyzing crucial clinical parameters and lifestyle indicators.
+
+## Key Features
+- **High-Accuracy Predictions:** Implements robust classification algorithms to forecast the likelihood of stroke and cardiovascular diseases with an accuracy rate exceeding 80%.
+- **Data Preprocessing & EDA:** Utilizes comprehensive exploratory data analysis and rigorous cleaning pipelines to handle healthcare datasets effectively.
+- **Feature Engineering:** Extracts and optimizes critical health indicators to enhance model sensitivity and specificity in clinical risk estimation.
+
+## Tech Stack
+- **Language:** Python
+- **Libraries/Frameworks:** Scikit-Learn, Pandas, NumPy, Matplotlib / Seaborn
+
+## Impact & Use Case
+RiskVision bridges the gap between raw medical data and preventative action, serving as an accessible decision-support prototype for early risk identification and personalized health monitoring.`,
+      year: '2024',
+      status: ProjectStatus.ACTIVE,
+      gallery: [
+        'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039719/portfolio/images/rhcmuh5bovdaykybzu5e.png',
+        'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039774/portfolio/images/jkxe8z4mszhcd0abnvfg.jpg',
+      ],
+      metrics: [],
+      live: null,
+      repo: 'https://github.com/BirajBuddhacharya/RiskVision',
+      coverImage:
+        'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039736/portfolio/images/pjjih1lgduuum3pdjcmc.jpg',
+      coverHeight: 260,
+      coverAccent: '#FF6B6B',
+      coverColor: '#141418',
+      tagNames: ['ML', 'ScikitLearn', 'Data Processing'],
+      createdAt: '2026-09-28T15:37:28.375Z',
+    },
+    {
+      id: 'cmupoadz7000104gwutw7y6gf',
+      slug: 'kamana-ai',
+      title: 'Kamana AI',
+      blurb:
+        'Automated grievance handling agent with RAG capabilities and automated banking actions.',
+      summary:
+        'An AI agent designed for customer support that automates ticket creation and handles banking actions like balance checks and KYC verification through vector search and company data scraping.',
+      content: `## Problem
+Bank customer support teams face high volumes of routine grievances, leading to delayed response times and manual ticketing overhead.
+
+## Solution
+Kamana AI acts as a sophisticated frontline agent. It uses Selenium for automatic company data scraping and Milvus for vectorizing the knowledge base. Using a local Gemma 4 26B model via Llama.cpp alongside LangGraph for agentic workflows, the system accurately handles user queries, automatically executes banking functions (account balance, KYC details, blocking), and intelligently generates support tickets when human intervention is required.`,
+      year: '2026',
+      status: ProjectStatus.ARCHIVED,
+      gallery: [
+        'https://dummyimage.com/600x400/06B6D4/fff',
+        'https://dummyimage.com/600x400/083344/fff',
+      ],
+      metrics: [
+        { label: 'document retrieval', value: 'RAG' },
+        { label: 'parameter local model', value: '26B' },
+        { label: 'ticket routing', value: 'Automated' },
+      ],
+      live: 'https://kamana.ai',
+      repo: null,
+      coverImage: null,
+      coverHeight: 240,
+      coverAccent: '#06B6D4',
+      coverColor: '#164E63',
+      tagNames: [],
+      createdAt: '2026-10-01T15:12:10.051Z',
+    },
+    {
+      id: 'cmupo9g46000004gwniqvechd',
+      slug: 'tathyanka-ai',
+      title: 'Tathyanka AI',
+      blurb:
+        'AI-powered data analysis tool converting CSV, Excel, and internal data into actionable insights.',
+      summary:
+        "An intelligent chatbot and analytics layer built on top of Tathyanka's core data, utilizing LangChain and HuggingFace to turn raw datasets into natural language insights.",
+      content: `## The Core Idea
+Tathyanka AI takes the complexity out of data analysis by allowing users to interact with their datasets using natural language. 
+
+## Implementation
+Built as a core research and development project, the system ingests CSV, Excel, or internal proprietary data and processes it through an LLM pipeline powered by LangChain and HuggingFace models. The resulting insights are then automatically mapped to Apex Charts for dynamic visualization. The system is currently internal and actively being optimized for public release.`,
+      year: '2025',
+      status: ProjectStatus.ARCHIVED,
+      gallery: [
+        'https://dummyimage.com/600x400/4F46E5/fff',
+        'https://dummyimage.com/600x400/312E81/fff',
+      ],
+      metrics: [
+        { label: 'query capability', value: 'NL→SQL' },
+        { label: 'chart generation', value: 'Automated' },
+        { label: 'file format support', value: 'Multiple' },
+      ],
+      live: null,
+      repo: null,
+      coverImage: null,
+      coverHeight: 220,
+      coverAccent: '#4F46E5',
+      coverColor: '#0F172A',
+      tagNames: [],
+      createdAt: '2026-10-01T15:11:26.166Z',
+    },
+  ];
+
+  for (const project of projects) {
+    const { tagNames, createdAt, ...rest } = project;
+    await prisma.project.upsert({
+      where: { slug: project.slug },
+      create: {
+        ...rest,
+        tags: tagConnect(tagNames),
+        createdAt: new Date(createdAt),
+      },
+      update: {},
+    });
+  }
+  console.log('Projects seeded');
+}
+
+async function seedBlogPosts() {
+  const posts = [
+    {
+      id: 'cmule1h1t000104l3ijbu4woy',
+      slug: 'e-governance-in-nepal-what-actually-ships',
+      title: 'E-governance in Nepal: what actually ships',
+      excerpt:
+        'Notes from building government-facing platforms in a low-bandwidth, high-friction environment.',
+      content: `Government software has different constraints than consumer software. The users are not optional, the network is not fast, and the failure mode is someone not getting a service they are entitled to.
 
 ## The bandwidth floor
 
@@ -279,415 +937,42 @@ Authentication is where most of these projects stall. Citizens have inconsistent
 ## What actually ships
 
 The projects that land share a pattern: narrow scope, one workflow end to end, and an offline fallback that staff genuinely use. The ones that stall try to digitise an entire department at once.`,
-        tags: tagConnect(['policy', 'nepal', 'product']),
-        status: BlogStatus.ACTIVE,
-        publishedAt: new Date(now - 14 * day),
+      status: BlogStatus.DRAFT,
+      coverImage: null,
+      publishedAt: new Date('2026-09-28T00:00:00.000Z'),
+      createdAt: new Date('2026-09-28T15:14:13.265Z'),
+      tagNames: [] as string[],
+    },
+  ];
+
+  for (const post of posts) {
+    const { tagNames, ...rest } = post;
+    await prisma.blogPost.upsert({
+      where: { slug: post.slug },
+      create: {
+        ...rest,
+        tags: tagConnect(tagNames),
       },
-    }),
-    prisma.blogPost.create({
-      data: {
-        slug: 'notes-on-intent-recognition-pipelines',
-        title: 'Notes on intent recognition pipelines',
-        excerpt:
-          'How we structured an intent classifier + slot filler for a client analytics platform.',
-        content: `Intent recognition sits upstream of most conversational or query-driven systems. Get it wrong and every component downstream inherits the mistake.
-
-## Shape of the pipeline
-
-1. **Normalise** — lowercase, strip punctuation, expand contractions
-2. **Classify** — map the utterance to one of a closed set of intents
-3. **Fill slots** — pull the entities that intent requires
-4. **Fall back** — route low-confidence cases to a clarifying question
-
-## Why a closed set
-
-An open-ended classifier looks impressive in a demo and falls apart in production. A closed intent set gives you something you can actually measure:
-
-\`\`\`python
-intents = ["compare_metric", "trend_over_time", "top_n", "explain_change"]
-pred, score = classifier(utterance)
-if score < THRESHOLD:
-    return clarify(utterance)
-\`\`\`
-
-## Slot filling
-
-Slots are where accuracy quietly dies. \`last quarter\` and \`Q3\` may mean the same window, or not, depending on fiscal calendar — resolve them against real config rather than guessing.
-
-## Thresholds beat model size
-
-The single biggest quality win was not a bigger model. It was tuning the confidence threshold and making the clarifying question good.`,
-        tags: tagConnect(['ml', 'nlp']),
-        status: BlogStatus.ACTIVE,
-        publishedAt: new Date(now - 7 * day),
-      },
-    }),
-    prisma.blogPost.create({
-      data: {
-        slug: 'soft-deletes-in-prisma-without-the-footguns',
-        title: 'Soft deletes in Prisma without the footguns',
-        excerpt:
-          'A pattern for consistent soft-delete filtering across every model in a NestJS + Prisma backend.',
-        content: `Soft deletes are simple until every query has to remember the filter. Miss it once and deleted rows leak back into a list — usually in the one place nobody tested.
-
-## The footgun
-
-\`\`\`ts
-// forgets deletedAt — returns deleted rows
-const users = await prisma.user.findMany({ where: { role: 'ADMIN' } });
-\`\`\`
-
-The bug is invisible in review because the code looks complete.
-
-## Centralise the filter
-
-Put the guard in one place every read already flows through, rather than trusting each call site:
-
-\`\`\`ts
-protected notDeleted(where: T = {} as T): T & { deletedAt: null } {
-  return { ...where, deletedAt: null };
-}
-\`\`\`
-
-A shared base service means a new model gets the behaviour for free, and there is exactly one line to audit.
-
-## Know the limits
-
-- Unique constraints still see deleted rows — scope them, or expect collisions on re-create
-- Every model in the abstraction must actually carry \`deletedAt\`; singletons and join tables often should not
-- Restores need an explicit path, or the data is deleted in practice anyway
-
-## When not to use it
-
-If nothing ever restores the record and no audit trail needs it, delete the row. Soft deletes are a feature with ongoing cost, not a free safety net.`,
-        tags: tagConnect(['prisma', 'nestjs', 'backend']),
-        status: BlogStatus.ACTIVE,
-        publishedAt: new Date(now - 2 * day),
-      },
-    }),
-    prisma.blogPost.create({
-      data: {
-        slug: 'draft-rethinking-the-admin-dashboard',
-        title: 'Draft: rethinking the admin dashboard',
-        excerpt:
-          'Work-in-progress notes on what an admin panel actually needs versus what it accumulates.',
-        content: `Every admin panel starts simple and grows a junk drawer of toggles. Notes toward a rebuild.
-
-## What it accumulates
-
-- Settings nobody has flipped since launch
-- Stat tiles that look like analytics but are hardcoded
-- Four ways to reach the same edit form
-
-## What it actually needs
-
-The honest list is short: find a thing, edit a thing, see what changed. Most of the rest is decoration.
-
-## Open question
-
-Does the dashboard earn its place at all, or should landing go straight to the content list?`,
-        tags: tagConnect(['product']),
-        status: BlogStatus.DRAFT,
-        publishedAt: null,
-      },
-    }),
-  ]);
+      update: {},
+    });
+  }
   console.log('Blog posts seeded');
 }
 
-async function seedProjects() {
-  if (await prisma.project.count()) return;
-  await Promise.all([
-    prisma.project.create({
-      data: {
-        slug: 'riskvision',
-        title: 'RiskVision',
-        blurb:
-          'Predictive ML model with 80%+ accuracy for assessing stroke and heart disease risk from clinical data.',
-        summary:
-          'RiskVision predicts stroke and heart disease risk using clinical features. The model was trained on public health datasets and achieves over 80% accuracy on held-out test data.',
-        tags: tagConnect(['ML', 'Python', 'PyTorch']),
-        year: '2024',
-        status: ProjectStatus.ACTIVE,
-        coverHeight: 260,
-        coverAccent: '#FF6B6B',
-        coverColor: '#141418',
-        live: 'https://github.com/BirajBuddhacharya/RiskVision',
-        repo: 'https://github.com/BirajBuddhacharya/RiskVision',
-        metrics: [
-          { value: '80%+', label: 'model accuracy' },
-          { value: '< 200ms', label: 'API latency' },
-          { value: '3', label: 'disease types' },
-        ],
-        content: `## Problem
-
-Early detection of stroke and heart disease is critical but requires specialist analysis. The goal was to build a tool that **triages risk** from basic clinical inputs — age, blood pressure, glucose, BMI and a handful of lifestyle flags.
-
-## Approach
-
-Trained gradient-boosted and neural network classifiers on UCI and Kaggle health datasets:
-
-- **SMOTE** to handle severe class imbalance in the positive cases
-- **SHAP** values for per-prediction interpretability
-- Stratified k-fold cross-validation to keep the minority class represented
-
-\`\`\`python
-from imblearn.over_sampling import SMOTE
-
-X_res, y_res = SMOTE(random_state=42).fit_resample(X_train, y_train)
-model.fit(X_res, y_res)
-\`\`\`
-
-> Interpretability was non-negotiable — a risk score a clinician can't interrogate is a risk score they won't use.
-
-## Outcome
-
-Deployed as a FastAPI service with a React frontend. The model consistently outperformed the baseline logistic regression by **14 percentage points**, holding above 80% accuracy on held-out test data.`,
-        gallery: [
-          'Model architecture',
-          'ROC curves',
-          'Feature importance',
-          'UI screenshot',
-        ],
-      },
-    }),
-    prisma.project.create({
-      data: {
-        slug: 'syncbeats',
-        title: 'SyncBeats',
-        blurb:
-          'CLI tool that syncs YouTube playlists and local music libraries using yt-dlp with smart deduplication.',
-        summary:
-          'SyncBeats is a command-line utility that keeps a local music folder in sync with YouTube playlists, handling duplicates and metadata tagging automatically.',
-        tags: tagConnect(['CLI tool', 'Python']),
-        year: '2023',
-        status: ProjectStatus.ACTIVE,
-        coverHeight: 160,
-        coverAccent: '#6E6E78',
-        coverColor: '#0E1418',
-        live: 'https://github.com/BirajBuddhacharya/SyncBeats',
-        repo: 'https://github.com/BirajBuddhacharya/SyncBeats',
-        metrics: [
-          { value: '100+', label: 'playlists synced' },
-          { value: '0 dupes', label: 'dedup accuracy' },
-          { value: 'ID3 tags', label: 'auto-tagged' },
-        ],
-        content: `## Problem
-
-Downloading music from YouTube manually is tedious and leads to duplicates and inconsistent metadata. Re-running a sync would happily download the same track three times under slightly different titles.
-
-## Approach
-
-Built on top of \`yt-dlp\` with a SQLite state file tracking already-downloaded tracks:
-
-\`\`\`bash
-syncbeats add "https://youtube.com/playlist?list=..."
-syncbeats sync --dedupe --tag
-\`\`\`
-
-Dedup works on video ID first, then falls back to normalized title + duration matching for re-uploads. Metadata is written via \`mutagen\` after each download.
-
-## Outcome
-
-Used daily for personal music management. Open-sourced and picked up by roughly **100 users** on GitHub.`,
-        gallery: ['CLI output', 'Config file', 'Before/after sync'],
-      },
-    }),
-    prisma.project.create({
-      data: {
-        slug: 'abc-books',
-        title: 'ABC Books',
-        blurb:
-          'Full-stack e-commerce platform with responsive design, cart system, and streamlined checkout flow.',
-        summary:
-          'ABC Books is a full-featured online bookstore with product catalog, search, cart, and order management.',
-        tags: tagConnect(['Web app', 'Django', 'React']),
-        year: '2023',
-        status: ProjectStatus.ACTIVE,
-        coverHeight: 200,
-        coverAccent: '#7C3AED',
-        coverColor: '#130E18',
-        live: 'https://github.com/BirajBuddhacharya/ABC-Books',
-        repo: 'https://github.com/BirajBuddhacharya/ABC-Books',
-        metrics: [
-          { value: '500+', label: 'products listed' },
-          { value: '< 1.2s', label: 'page load' },
-          { value: '100%', label: 'mobile responsive' },
-        ],
-        content: `## Problem
-
-A local bookstore needed an online presence with inventory management and order processing. Everything ran on a spreadsheet and a phone line.
-
-## Approach
-
-Django REST Framework backend with a React SPA frontend:
-
-- **PostgreSQL** for relational data — books, orders, inventory
-- Full-text search powered by Django's ORM with trigram similarity
-- Cart state persisted server-side so it survives device switches
-- Tailwind for a responsive catalog grid
-
-## Outcome
-
-Launched and used in production. Reduced order processing time by **60%** compared to the manual workflow, with 500+ products live and page loads consistently under 1.2 seconds.`,
-        gallery: ['Home page', 'Product detail', 'Cart', 'Order history'],
-      },
-    }),
-    prisma.project.create({
-      data: {
-        slug: 'eventpulse',
-        title: 'EventPulse',
-        blurb:
-          'Real-time event management platform with QR-code check-in, ticket sales, and organizer dashboard.',
-        summary:
-          'EventPulse handles the full lifecycle of ticketed events — from creation and sales to check-in on the day.',
-        tags: tagConnect(['Web app', 'FastAPI', 'React']),
-        year: '2023',
-        status: ProjectStatus.ACTIVE,
-        coverHeight: 300,
-        coverAccent: '#0EA5E9',
-        coverColor: '#0C1418',
-        live: null,
-        repo: null,
-        metrics: [
-          { value: '2k+', label: 'tickets issued' },
-          { value: '< 300ms', label: 'QR scan time' },
-          { value: '10+', label: 'events hosted' },
-        ],
-        content: `## Problem
-
-The client ran events manually with spreadsheets and paper tickets, leading to duplicate entries, oversold rooms and check-in queues that stretched out the door.
-
-## Approach
-
-FastAPI backend with JWT auth, Stripe for payments, and signed QR code generation:
-
-- Ticket codes are **HMAC-signed** so a screenshot can't be forged into a valid pass
-- Redis holds the live check-in set, making scan validation an O(1) lookup
-- The check-in app runs in the browser against a camera feed — no native install for door staff
-
-> The hard constraint was venue wifi. Every scan had to work on a flaky connection, so check-ins queue locally and reconcile on reconnect.
-
-## Outcome
-
-Average check-in time dropped from 4 minutes to **under 30 seconds**. Zero oversold events since launch across 10+ events and 2,000+ tickets issued.`,
-        gallery: ['Dashboard', 'Ticket page', 'QR scanner', 'Analytics'],
-      },
-    }),
-    prisma.project.create({
-      data: {
-        slug: 'tathyanaka',
-        title: 'Tathyanaka',
-        blurb:
-          'AI-powered analytics platform that turns raw data tables into natural-language insights and charts.',
-        summary:
-          'Tathyanaka lets non-technical users query their data in plain English and receive structured charts and summaries.',
-        tags: tagConnect(['AI product', 'Python', 'LangChain']),
-        year: '2024',
-        status: ProjectStatus.ACTIVE,
-        coverHeight: 220,
-        coverAccent: '#10B981',
-        coverColor: '#0E1814',
-        live: null,
-        repo: null,
-        metrics: [
-          { value: 'NL→SQL', label: 'query engine' },
-          { value: '< 2s', label: 'avg response' },
-          { value: '5+', label: 'data connectors' },
-        ],
-        content: `## Problem
-
-Business stakeholders needed insights from PostgreSQL databases but lacked SQL knowledge. Every question became a ticket for the data team, and the queue was always two days deep.
-
-## Approach
-
-An LLM-powered NL-to-SQL pipeline with schema context injection:
-
-1. **Schema retrieval** — only the tables relevant to the question are pulled into context
-2. **Query generation** — the model emits SQL, which is parsed and validated before execution
-3. **Guardrails** — read-only role, statement timeout, and a row-count ceiling
-4. **Rendering** — results become Chart.js visualisations in a React dashboard
-
-\`\`\`sql
--- generated from: "revenue by region last quarter"
-SELECT region, SUM(amount) AS revenue
-FROM orders
-WHERE created_at >= date_trunc('quarter', now()) - interval '1 quarter'
-GROUP BY region ORDER BY revenue DESC;
-\`\`\`
-
-## Outcome
-
-In production at DalloTech. Reduced data request turnaround from **2 days to under 5 minutes**, with average response time below 2 seconds across 5+ data connectors.`,
-        gallery: [
-          'Query interface',
-          'Chart output',
-          'Schema browser',
-          'History',
-        ],
-      },
-    }),
-    prisma.project.create({
-      data: {
-        slug: 'quickhire',
-        title: 'QuickHire',
-        blurb:
-          'Job portal with AI-assisted resume screening and match-scoring for faster recruiter workflows.',
-        summary:
-          'QuickHire speeds up recruiting by automatically ranking applicants against job descriptions using TF-IDF and semantic similarity.',
-        tags: tagConnect(['Web app', 'ML', 'Django']),
-        year: '2022',
-        status: ProjectStatus.ARCHIVED,
-        coverHeight: 180,
-        coverAccent: '#F59E0B',
-        coverColor: '#18140E',
-        live: null,
-        repo: null,
-        metrics: [
-          { value: '60%', label: 'screening time saved' },
-          { value: '500+', label: 'resumes processed' },
-          { value: 'Top-3', label: 'match accuracy' },
-        ],
-        content: `## Problem
-
-A small HR team was spending hours manually screening CVs for each open role, and good candidates were falling through simply because nobody got to page four of the pile.
-
-## Approach
-
-TF-IDF cosine similarity combined with a sentence-transformer re-ranker:
-
-- **pdfminer** for text extraction, with a fallback OCR path for scanned CVs
-- TF-IDF for a cheap first-pass filter over the full applicant set
-- A cross-encoder re-ranker on the top 50 for final ordering
-- Match scores surfaced with the matched terms highlighted, so recruiters can sanity-check the ranking
-
-## Outcome
-
-Cut initial screening time by **60%** across 500+ resumes processed. Recruiters now review only the top-5 matches before scheduling interviews.
-
-> Archived — the client moved to an off-the-shelf ATS, but the ranking approach held up well against their new vendor's built-in scoring.`,
-        gallery: ['Job listing', 'Applicant list', 'Resume viewer'],
-      },
-    }),
-  ]);
-  console.log('Projects seeded');
-}
-
 async function main() {
-  await seedAdmin();
-
-  if (process.env.NODE_ENV === 'production') {
-    console.log('Skipping sample content seed (NODE_ENV=production)');
-    return;
-  }
-
+  await seedUsers();
   await seedProfile();
-  await seedContactLinks();
+  await seedTags();
+  await seedGallery();
   await seedResumeItems();
-  await seedBlogPosts();
+  await seedContactLinks();
   await seedProjects();
+  await seedBlogPosts();
 }
 
 main()
-  .catch(console.error)
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
   .finally(() => prisma.$disconnect());
