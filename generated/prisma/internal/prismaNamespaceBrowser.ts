@@ -195,7 +195,6 @@ export const ProjectScalarFieldEnum = {
   year: 'year',
   status: 'status',
   gallery: 'gallery',
-  metrics: 'metrics',
   live: 'live',
   repo: 'repo',
   coverImage: 'coverImage',

@@ -669,7 +669,13 @@ async function seedProjects() {
         'Comprehensive Content and Volunteer Management System for a spiritual and yoga organization.',
       summary:
         'An end-to-end ERP featuring online schedule booking and a dedicated volunteer lifecycle management platform, complete with digital IDs and administrative assignment tools.',
-      content: `## Background
+      content: `\`\`\`metrics
+Digital ID | volunteer system
+Full CRM | system architecture
+Automated | task assignment
+\`\`\`
+
+## Background
 Jeevan Vigyan is a spiritual organization focused on yoga and well-being. They required a robust infrastructure to handle their growing community operations, specifically around schedule booking and volunteer coordination.
 
 ## System Capabilities
@@ -680,11 +686,6 @@ On the administrative side, the system handles approval workflows, automatically
       status: ProjectStatus.ACTIVE,
       gallery: [
         'https://res.cloudinary.com/dm3mmquj1/image/upload/v1790871850/portfolio/images/ytoz1y6urb9wzwviyzbv.jpg',
-      ],
-      metrics: [
-        { label: 'volunteer system', value: 'Digital ID' },
-        { label: 'system architecture', value: 'Full CRM' },
-        { label: 'task assignment', value: 'Automated' },
       ],
       live: 'https://jeevanvigyan.com',
       repo: null,
@@ -704,7 +705,13 @@ On the administrative side, the system handles approval workflows, automatically
         'Analytics platform providing services, visualization, and data analysis for stock, banking, economics, and insurance sectors.',
       summary:
         'Tathyanka is an advanced analytics company focused on financial and insurance data, enabling users to analyze life and non-life insurance metrics through interactive visualizations.',
-      content: `## Overview
+      content: `\`\`\`metrics
+1M+ | data points processed
+4 | financial sectors covered
+Interactive | visualization dashboards
+\`\`\`
+
+## Overview
 Tathyanka is a comprehensive analytics company providing actionable insights, data visualizations, and in-depth analysis for stock, banking, economics, and insurance sectors. 
 
 ## My Role
@@ -712,11 +719,6 @@ I was responsible for architecting and building the life and non-life insurance 
       year: '2025',
       status: ProjectStatus.ACTIVE,
       gallery: [],
-      metrics: [
-        { label: 'data points processed', value: '1M+' },
-        { label: 'financial sectors covered', value: '4' },
-        { label: 'visualization dashboards', value: 'Interactive' },
-      ],
       live: 'https://tathyanka.org',
       repo: null,
       coverImage:
@@ -735,7 +737,13 @@ I was responsible for architecting and building the life and non-life insurance 
         'Computer vision model identifying dog breeds with sub-500ms latency using ResNet50 and YOLOv5.',
       summary:
         'An open-source, MIT-licensed deep learning project that classifies dog breeds using transfer learning and custom data scraping.',
-      content: `## Architecture
+      content: `\`\`\`metrics
+< 500ms | inference latency
+Custom | scraped dataset
+MIT | open source license
+\`\`\`
+
+## Architecture
 BreedVision leverages transfer learning from a pre-trained ResNet50 architecture integrated with YOLOv5 for precise image localization. The final layers of the network were modified and retrained using a softmax activation to match the specific number of target breeds.
 
 ## Data Pipeline
@@ -743,11 +751,6 @@ Training data was entirely custom-sourced. Using the Google Image Search API, th
       year: '2024',
       status: ProjectStatus.ACTIVE,
       gallery: [],
-      metrics: [
-        { label: 'inference latency', value: '< 500ms' },
-        { label: 'scraped dataset', value: 'Custom' },
-        { label: 'open source license', value: 'MIT' },
-      ],
       live: null,
       repo: 'https://github.com/birajbuddhacharya/breedvision',
       coverImage: null,
@@ -765,7 +768,13 @@ Training data was entirely custom-sourced. Using the Google Image Search API, th
         'Dynamic event management system featuring RAG-based AI search, digital ticketing, and role-based access.',
       summary:
         'A comprehensive full-stack solution built for a Rotaract club, enabling seamless event posting, AI-powered query resolution, and secure online payments.',
-      content: `## Core Features
+      content: `\`\`\`metrics
+Khalti | payment gateway
+RAG | integrated chatbot
+Role-based | admin permissions
+\`\`\`
+
+## Core Features
 Eventify streamlines event operations from discovery to ticket verification. The platform includes a RAG-powered chatbot utilizing FAISS and the Google Gemini API to instantly answer user questions about event details. 
 
 ## Ticketing & Admin
@@ -773,11 +782,6 @@ Users can seamlessly book tickets online through the Khalti payment gateway, rec
       year: '2024',
       status: ProjectStatus.ACTIVE,
       gallery: [],
-      metrics: [
-        { label: 'payment gateway', value: 'Khalti' },
-        { label: 'integrated chatbot', value: 'RAG' },
-        { label: 'admin permissions', value: 'Role-based' },
-      ],
       live: null,
       repo: 'https://github.com/birajbuddhacharya/eventify',
       coverImage:
@@ -816,7 +820,6 @@ RiskVision bridges the gap between raw medical data and preventative action, ser
         'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039719/portfolio/images/rhcmuh5bovdaykybzu5e.png',
         'https://res.cloudinary.com/dm3mmquj1/image/upload/v1792039774/portfolio/images/jkxe8z4mszhcd0abnvfg.jpg',
       ],
-      metrics: [],
       live: null,
       repo: 'https://github.com/BirajBuddhacharya/RiskVision',
       coverImage:
@@ -835,7 +838,13 @@ RiskVision bridges the gap between raw medical data and preventative action, ser
         'Automated grievance handling agent with RAG capabilities and automated banking actions.',
       summary:
         'An AI agent designed for customer support that automates ticket creation and handles banking actions like balance checks and KYC verification through vector search and company data scraping.',
-      content: `## Problem
+      content: `\`\`\`metrics
+RAG | document retrieval
+26B | parameter local model
+Automated | ticket routing
+\`\`\`
+
+## Problem
 Bank customer support teams face high volumes of routine grievances, leading to delayed response times and manual ticketing overhead.
 
 ## Solution
@@ -845,11 +854,6 @@ Kamana AI acts as a sophisticated frontline agent. It uses Selenium for automati
       gallery: [
         'https://dummyimage.com/600x400/06B6D4/fff',
         'https://dummyimage.com/600x400/083344/fff',
-      ],
-      metrics: [
-        { label: 'document retrieval', value: 'RAG' },
-        { label: 'parameter local model', value: '26B' },
-        { label: 'ticket routing', value: 'Automated' },
       ],
       live: 'https://kamana.ai',
       repo: null,
@@ -868,7 +872,13 @@ Kamana AI acts as a sophisticated frontline agent. It uses Selenium for automati
         'AI-powered data analysis tool converting CSV, Excel, and internal data into actionable insights.',
       summary:
         "An intelligent chatbot and analytics layer built on top of Tathyanka's core data, utilizing LangChain and HuggingFace to turn raw datasets into natural language insights.",
-      content: `## The Core Idea
+      content: `\`\`\`metrics
+NL→SQL | query capability
+Automated | chart generation
+Multiple | file format support
+\`\`\`
+
+## The Core Idea
 Tathyanka AI takes the complexity out of data analysis by allowing users to interact with their datasets using natural language. 
 
 ## Implementation
@@ -878,11 +888,6 @@ Built as a core research and development project, the system ingests CSV, Excel,
       gallery: [
         'https://dummyimage.com/600x400/4F46E5/fff',
         'https://dummyimage.com/600x400/312E81/fff',
-      ],
-      metrics: [
-        { label: 'query capability', value: 'NL→SQL' },
-        { label: 'chart generation', value: 'Automated' },
-        { label: 'file format support', value: 'Multiple' },
       ],
       live: null,
       repo: null,

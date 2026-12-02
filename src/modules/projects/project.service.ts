@@ -84,7 +84,6 @@ export class ProjectService {
         ...rest,
         slug,
         gallery: rest.gallery ?? [],
-        metrics: (rest.metrics ?? []) as any,
         coverHeight: rest.coverHeight ?? 260,
         coverAccent: rest.coverAccent ?? '#FF6B6B',
         coverColor: rest.coverColor ?? '#141418',

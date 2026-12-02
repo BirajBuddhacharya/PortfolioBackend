@@ -2,24 +2,13 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
   IsEnum,
-  IsIn,
   IsInt,
   IsOptional,
   IsString,
   IsUrl,
   Min,
-  ValidateNested,
 } from 'class-validator';
-import { Type } from 'class-transformer';
 import { ProjectStatus } from 'generated/prisma/enums';
-
-export class MetricDto {
-  @IsString()
-  value: string;
-
-  @IsString()
-  label: string;
-}
 
 export class CreateProjectDto {
   @ApiProperty()
@@ -69,13 +58,6 @@ export class CreateProjectDto {
   @IsString({ each: true })
   gallery?: string[];
 
-  @ApiPropertyOptional({ type: [MetricDto] })
-  @IsOptional()
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => MetricDto)
-  metrics?: MetricDto[];
-
   @ApiPropertyOptional()
   @IsOptional()
   @IsUrl()
@@ -83,6 +65,7 @@ export class CreateProjectDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @IsString()
   repo?: string;
 
   @ApiPropertyOptional()

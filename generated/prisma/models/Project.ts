@@ -84,7 +84,6 @@ export type ProjectCountAggregateOutputType = {
   year: number
   status: number
   gallery: number
-  metrics: number
   live: number
   repo: number
   coverImage: number
@@ -156,7 +155,6 @@ export type ProjectCountAggregateInputType = {
   year?: true
   status?: true
   gallery?: true
-  metrics?: true
   live?: true
   repo?: true
   coverImage?: true
@@ -265,7 +263,6 @@ export type ProjectGroupByOutputType = {
   year: string | null
   status: $Enums.ProjectStatus
   gallery: string[]
-  metrics: runtime.JsonValue
   live: string | null
   repo: string | null
   coverImage: string | null
@@ -310,7 +307,6 @@ export type ProjectWhereInput = {
   year?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus
   gallery?: Prisma.StringNullableListFilter<"Project">
-  metrics?: Prisma.JsonFilter<"Project">
   live?: Prisma.StringNullableFilter<"Project"> | string | null
   repo?: Prisma.StringNullableFilter<"Project"> | string | null
   coverImage?: Prisma.StringNullableFilter<"Project"> | string | null
@@ -333,7 +329,6 @@ export type ProjectOrderByWithRelationInput = {
   year?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   gallery?: Prisma.SortOrder
-  metrics?: Prisma.SortOrder
   live?: Prisma.SortOrderInput | Prisma.SortOrder
   repo?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -359,7 +354,6 @@ export type ProjectWhereUniqueInput = Prisma.AtLeast<{
   year?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus
   gallery?: Prisma.StringNullableListFilter<"Project">
-  metrics?: Prisma.JsonFilter<"Project">
   live?: Prisma.StringNullableFilter<"Project"> | string | null
   repo?: Prisma.StringNullableFilter<"Project"> | string | null
   coverImage?: Prisma.StringNullableFilter<"Project"> | string | null
@@ -382,7 +376,6 @@ export type ProjectOrderByWithAggregationInput = {
   year?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   gallery?: Prisma.SortOrder
-  metrics?: Prisma.SortOrder
   live?: Prisma.SortOrderInput | Prisma.SortOrder
   repo?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -412,7 +405,6 @@ export type ProjectScalarWhereWithAggregatesInput = {
   year?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   status?: Prisma.EnumProjectStatusWithAggregatesFilter<"Project"> | $Enums.ProjectStatus
   gallery?: Prisma.StringNullableListFilter<"Project">
-  metrics?: Prisma.JsonWithAggregatesFilter<"Project">
   live?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   repo?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
   coverImage?: Prisma.StringNullableWithAggregatesFilter<"Project"> | string | null
@@ -434,7 +426,6 @@ export type ProjectCreateInput = {
   year?: string | null
   status?: $Enums.ProjectStatus
   gallery?: Prisma.ProjectCreategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: string | null
   repo?: string | null
   coverImage?: string | null
@@ -457,7 +448,6 @@ export type ProjectUncheckedCreateInput = {
   year?: string | null
   status?: $Enums.ProjectStatus
   gallery?: Prisma.ProjectCreategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: string | null
   repo?: string | null
   coverImage?: string | null
@@ -480,7 +470,6 @@ export type ProjectUpdateInput = {
   year?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   gallery?: Prisma.ProjectUpdategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -503,7 +492,6 @@ export type ProjectUncheckedUpdateInput = {
   year?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   gallery?: Prisma.ProjectUpdategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -526,7 +514,6 @@ export type ProjectCreateManyInput = {
   year?: string | null
   status?: $Enums.ProjectStatus
   gallery?: Prisma.ProjectCreategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: string | null
   repo?: string | null
   coverImage?: string | null
@@ -548,7 +535,6 @@ export type ProjectUpdateManyMutationInput = {
   year?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   gallery?: Prisma.ProjectUpdategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -570,7 +556,6 @@ export type ProjectUncheckedUpdateManyInput = {
   year?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   gallery?: Prisma.ProjectUpdategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -592,7 +577,6 @@ export type ProjectCountOrderByAggregateInput = {
   year?: Prisma.SortOrder
   status?: Prisma.SortOrder
   gallery?: Prisma.SortOrder
-  metrics?: Prisma.SortOrder
   live?: Prisma.SortOrder
   repo?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
@@ -723,7 +707,6 @@ export type ProjectCreateWithoutTagsInput = {
   year?: string | null
   status?: $Enums.ProjectStatus
   gallery?: Prisma.ProjectCreategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: string | null
   repo?: string | null
   coverImage?: string | null
@@ -745,7 +728,6 @@ export type ProjectUncheckedCreateWithoutTagsInput = {
   year?: string | null
   status?: $Enums.ProjectStatus
   gallery?: Prisma.ProjectCreategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: string | null
   repo?: string | null
   coverImage?: string | null
@@ -791,7 +773,6 @@ export type ProjectScalarWhereInput = {
   year?: Prisma.StringNullableFilter<"Project"> | string | null
   status?: Prisma.EnumProjectStatusFilter<"Project"> | $Enums.ProjectStatus
   gallery?: Prisma.StringNullableListFilter<"Project">
-  metrics?: Prisma.JsonFilter<"Project">
   live?: Prisma.StringNullableFilter<"Project"> | string | null
   repo?: Prisma.StringNullableFilter<"Project"> | string | null
   coverImage?: Prisma.StringNullableFilter<"Project"> | string | null
@@ -813,7 +794,6 @@ export type ProjectUpdateWithoutTagsInput = {
   year?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   gallery?: Prisma.ProjectUpdategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -835,7 +815,6 @@ export type ProjectUncheckedUpdateWithoutTagsInput = {
   year?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   gallery?: Prisma.ProjectUpdategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -857,7 +836,6 @@ export type ProjectUncheckedUpdateManyWithoutTagsInput = {
   year?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumProjectStatusFieldUpdateOperationsInput | $Enums.ProjectStatus
   gallery?: Prisma.ProjectUpdategalleryInput | string[]
-  metrics?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   repo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -910,7 +888,6 @@ export type ProjectSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   year?: boolean
   status?: boolean
   gallery?: boolean
-  metrics?: boolean
   live?: boolean
   repo?: boolean
   coverImage?: boolean
@@ -934,7 +911,6 @@ export type ProjectSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   year?: boolean
   status?: boolean
   gallery?: boolean
-  metrics?: boolean
   live?: boolean
   repo?: boolean
   coverImage?: boolean
@@ -956,7 +932,6 @@ export type ProjectSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   year?: boolean
   status?: boolean
   gallery?: boolean
-  metrics?: boolean
   live?: boolean
   repo?: boolean
   coverImage?: boolean
@@ -978,7 +953,6 @@ export type ProjectSelectScalar = {
   year?: boolean
   status?: boolean
   gallery?: boolean
-  metrics?: boolean
   live?: boolean
   repo?: boolean
   coverImage?: boolean
@@ -990,7 +964,7 @@ export type ProjectSelectScalar = {
   deletedAt?: boolean
 }
 
-export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "blurb" | "summary" | "content" | "year" | "status" | "gallery" | "metrics" | "live" | "repo" | "coverImage" | "coverHeight" | "coverAccent" | "coverColor" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["project"]>
+export type ProjectOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "blurb" | "summary" | "content" | "year" | "status" | "gallery" | "live" | "repo" | "coverImage" | "coverHeight" | "coverAccent" | "coverColor" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["project"]>
 export type ProjectInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tags?: boolean | Prisma.Project$tagsArgs<ExtArgs>
   _count?: boolean | Prisma.ProjectCountOutputTypeDefaultArgs<ExtArgs>
@@ -1013,7 +987,6 @@ export type $ProjectPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     year: string | null
     status: $Enums.ProjectStatus
     gallery: string[]
-    metrics: runtime.JsonValue
     live: string | null
     repo: string | null
     coverImage: string | null
@@ -1456,7 +1429,6 @@ export interface ProjectFieldRefs {
   readonly year: Prisma.FieldRef<"Project", 'String'>
   readonly status: Prisma.FieldRef<"Project", 'ProjectStatus'>
   readonly gallery: Prisma.FieldRef<"Project", 'String[]'>
-  readonly metrics: Prisma.FieldRef<"Project", 'Json'>
   readonly live: Prisma.FieldRef<"Project", 'String'>
   readonly repo: Prisma.FieldRef<"Project", 'String'>
   readonly coverImage: Prisma.FieldRef<"Project", 'String'>

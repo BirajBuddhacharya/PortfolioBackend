@@ -16,7 +16,6 @@ model Project {
   year        String?
   status      ProjectStatus @default(ACTIVE)
   gallery     String[]
-  metrics     Json          @default("[]")
   live        String?
   repo        String?
   coverImage  String?
