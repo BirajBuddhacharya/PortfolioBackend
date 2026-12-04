@@ -255,7 +255,7 @@ export class BlogService {
     const shareToken =
       nextStatus === BlogStatus.PRIVATE_SHARED &&
       (existing.status !== BlogStatus.PRIVATE_SHARED || !existing.shareToken)
-        ? randomUUID()
+        ? existing.shareToken || randomUUID()
         : undefined;
     return this.prisma.blogPost.update({
       where: { id },
