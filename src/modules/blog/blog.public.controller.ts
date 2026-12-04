@@ -20,6 +20,13 @@ export class BlogPublicController {
     return new ResponseDto(await this.blogService.findPublic(pagination));
   }
 
+  @Get('share/:shareToken')
+  async findShared(@Param('shareToken') shareToken: string) {
+    return new ResponseDto(
+      await this.blogService.findPublicByShareToken(shareToken),
+    );
+  }
+
   @Get(':slug')
   async findOne(@Param('slug') slug: string) {
     return new ResponseDto(await this.blogService.findPublicBySlug(slug));

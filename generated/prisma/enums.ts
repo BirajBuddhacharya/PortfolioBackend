@@ -12,7 +12,8 @@
 export const BlogStatus = {
   DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE'
+  INACTIVE: 'INACTIVE',
+  PRIVATE_SHARED: 'PRIVATE_SHARED'
 } as const
 
 export type BlogStatus = (typeof BlogStatus)[keyof typeof BlogStatus]

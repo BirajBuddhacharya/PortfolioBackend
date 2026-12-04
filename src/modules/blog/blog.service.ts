@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import type { IncomingHttpHeaders } from 'http';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateBlogPostDto } from './dto/create-blog-post.dto';
@@ -13,14 +14,19 @@ export class BlogService {
   constructor(private prisma: PrismaService) {}
 
   private toResponse<
-    T extends { content?: string | null; _count?: { views?: number } },
-  >(post: T) {
+    T extends {
+      content?: string | null;
+      _count?: { views?: number };
+      shareToken?: string | null;
+    },
+  >(post: T, includeShareToken = false) {
     const wordCount = (post.content ?? '')
       .trim()
       .split(/\s+/)
       .filter(Boolean).length;
-    const { _count, ...rest } = post;
+    const { _count, shareToken, ...rest } = post;
     return {
+      ...(includeShareToken && shareToken ? { shareToken } : {}),
       ...rest,
       readTime: Math.max(1, Math.round(wordCount / 200)),
       ...(_count?.views !== undefined ? { viewCount: _count.views } : {}),
@@ -60,12 +66,15 @@ export class BlogService {
     return { result, total: result.length };
   }
 
-  async findPublished(pagination: PaginationDto) {
+  async findPublished(pagination: PaginationDto, includeShareToken = false) {
     const { result, total } = await this.findMany(
       { status: BlogStatus.ACTIVE, deletedAt: null },
       pagination,
     );
-    return { result: result.map((p) => this.toResponse(p)), total };
+    return {
+      result: result.map((p) => this.toResponse(p, includeShareToken)),
+      total,
+    };
   }
 
   async findPublic(pagination: PaginationDto) {
@@ -83,7 +92,7 @@ export class BlogService {
       ...(search ? { title: { contains: search, mode: 'insensitive' } } : {}),
     };
     const { result, total } = await this.findMany(where, pagination);
-    return { result: result.map((p) => this.toResponse(p)), total };
+    return { result: result.map((p) => this.toResponse(p, true)), total };
   }
 
   async findBySlug(slug: string) {
@@ -92,12 +101,25 @@ export class BlogService {
       include: { tags: true },
     });
     if (!post) throw new NotFoundException('Requested data not found');
-    return this.toResponse(post);
+    return this.toResponse(post, true);
   }
 
   async findPublicBySlug(slug: string) {
     const post = await this.prisma.blogPost.findFirst({
       where: { slug, deletedAt: null, status: BlogStatus.ACTIVE },
+      include: { tags: true },
+    });
+    if (!post) throw new NotFoundException('Requested data not found');
+    return this.toResponse(post);
+  }
+
+  async findPublicByShareToken(shareToken: string) {
+    const post = await this.prisma.blogPost.findFirst({
+      where: {
+        shareToken,
+        deletedAt: null,
+        status: BlogStatus.PRIVATE_SHARED,
+      },
       include: { tags: true },
     });
     if (!post) throw new NotFoundException('Requested data not found');
@@ -195,6 +217,9 @@ export class BlogService {
         ...rest,
         slug,
         status,
+        ...(status === BlogStatus.PRIVATE_SHARED
+          ? { shareToken: randomUUID() }
+          : {}),
         publishedAt: rest.publishedAt
           ? new Date(rest.publishedAt)
           : status === BlogStatus.ACTIVE
@@ -224,11 +249,20 @@ export class BlogService {
         : rest.publishedAt
           ? new Date(rest.publishedAt)
           : undefined;
+    // Rotate the token whenever a post enters the private-share state so a
+    // previously revoked link can never become valid again.
+    const nextStatus = rest.status ?? existing.status;
+    const shareToken =
+      nextStatus === BlogStatus.PRIVATE_SHARED &&
+      (existing.status !== BlogStatus.PRIVATE_SHARED || !existing.shareToken)
+        ? randomUUID()
+        : undefined;
     return this.prisma.blogPost.update({
       where: { id },
       data: {
         ...rest,
         ...(slug ? { slug } : {}),
+        ...(shareToken ? { shareToken } : {}),
         ...(publishedAt !== undefined ? { publishedAt } : {}),
         ...(tagIds !== undefined
           ? { tags: { set: tagIds.map((tid) => ({ id: tid })) } }

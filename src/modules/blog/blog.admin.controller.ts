@@ -48,7 +48,9 @@ export class AdminBlogController {
   @SetRoles(RoleEnum.ADMIN)
   @RequireSwaggerPaginationSort()
   async findPublished(@PaginationSortQuery() pagination: PaginationDto) {
-    return new ResponseDto(await this.blogService.findPublished(pagination));
+    return new ResponseDto(
+      await this.blogService.findPublished(pagination, true),
+    );
   }
 
   @Get(':id/views')

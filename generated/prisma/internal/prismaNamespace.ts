@@ -1287,6 +1287,7 @@ export const BlogPostScalarFieldEnum = {
   excerpt: 'excerpt',
   content: 'content',
   status: 'status',
+  shareToken: 'shareToken',
   coverImage: 'coverImage',
   publishedAt: 'publishedAt',
   createdAt: 'createdAt',

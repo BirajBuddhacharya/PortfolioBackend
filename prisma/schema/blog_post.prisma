@@ -4,6 +4,7 @@ enum BlogStatus {
   DRAFT
   ACTIVE
   INACTIVE
+  PRIVATE_SHARED
 }
 
 model BlogPost {
@@ -13,6 +14,7 @@ model BlogPost {
   excerpt     String?
   content     String?    @db.Text
   status      BlogStatus @default(DRAFT)
+  shareToken  String?    @unique
   coverImage  String?
   publishedAt DateTime?
   createdAt   DateTime   @default(now())

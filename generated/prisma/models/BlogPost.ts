@@ -31,6 +31,7 @@ export type BlogPostMinAggregateOutputType = {
   excerpt: string | null
   content: string | null
   status: $Enums.BlogStatus | null
+  shareToken: string | null
   coverImage: string | null
   publishedAt: Date | null
   createdAt: Date | null
@@ -45,6 +46,7 @@ export type BlogPostMaxAggregateOutputType = {
   excerpt: string | null
   content: string | null
   status: $Enums.BlogStatus | null
+  shareToken: string | null
   coverImage: string | null
   publishedAt: Date | null
   createdAt: Date | null
@@ -59,6 +61,7 @@ export type BlogPostCountAggregateOutputType = {
   excerpt: number
   content: number
   status: number
+  shareToken: number
   coverImage: number
   publishedAt: number
   createdAt: number
@@ -75,6 +78,7 @@ export type BlogPostMinAggregateInputType = {
   excerpt?: true
   content?: true
   status?: true
+  shareToken?: true
   coverImage?: true
   publishedAt?: true
   createdAt?: true
@@ -89,6 +93,7 @@ export type BlogPostMaxAggregateInputType = {
   excerpt?: true
   content?: true
   status?: true
+  shareToken?: true
   coverImage?: true
   publishedAt?: true
   createdAt?: true
@@ -103,6 +108,7 @@ export type BlogPostCountAggregateInputType = {
   excerpt?: true
   content?: true
   status?: true
+  shareToken?: true
   coverImage?: true
   publishedAt?: true
   createdAt?: true
@@ -190,6 +196,7 @@ export type BlogPostGroupByOutputType = {
   excerpt: string | null
   content: string | null
   status: $Enums.BlogStatus
+  shareToken: string | null
   coverImage: string | null
   publishedAt: Date | null
   createdAt: Date
@@ -225,6 +232,7 @@ export type BlogPostWhereInput = {
   excerpt?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   content?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   status?: Prisma.EnumBlogStatusFilter<"BlogPost"> | $Enums.BlogStatus
+  shareToken?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   coverImage?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   publishedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
@@ -241,6 +249,7 @@ export type BlogPostOrderByWithRelationInput = {
   excerpt?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  shareToken?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -253,6 +262,7 @@ export type BlogPostOrderByWithRelationInput = {
 export type BlogPostWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   slug?: string
+  shareToken?: string
   AND?: Prisma.BlogPostWhereInput | Prisma.BlogPostWhereInput[]
   OR?: Prisma.BlogPostWhereInput[]
   NOT?: Prisma.BlogPostWhereInput | Prisma.BlogPostWhereInput[]
@@ -267,7 +277,7 @@ export type BlogPostWhereUniqueInput = Prisma.AtLeast<{
   deletedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   tags?: Prisma.TagListRelationFilter
   views?: Prisma.BlogPostViewListRelationFilter
-}, "id" | "slug">
+}, "id" | "slug" | "shareToken">
 
 export type BlogPostOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -276,6 +286,7 @@ export type BlogPostOrderByWithAggregationInput = {
   excerpt?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  shareToken?: Prisma.SortOrderInput | Prisma.SortOrder
   coverImage?: Prisma.SortOrderInput | Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -296,6 +307,7 @@ export type BlogPostScalarWhereWithAggregatesInput = {
   excerpt?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
   content?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
   status?: Prisma.EnumBlogStatusWithAggregatesFilter<"BlogPost"> | $Enums.BlogStatus
+  shareToken?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
   coverImage?: Prisma.StringNullableWithAggregatesFilter<"BlogPost"> | string | null
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"BlogPost"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"BlogPost"> | Date | string
@@ -310,6 +322,7 @@ export type BlogPostCreateInput = {
   excerpt?: string | null
   content?: string | null
   status?: $Enums.BlogStatus
+  shareToken?: string | null
   coverImage?: string | null
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -326,6 +339,7 @@ export type BlogPostUncheckedCreateInput = {
   excerpt?: string | null
   content?: string | null
   status?: $Enums.BlogStatus
+  shareToken?: string | null
   coverImage?: string | null
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -342,6 +356,7 @@ export type BlogPostUpdateInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -358,6 +373,7 @@ export type BlogPostUncheckedUpdateInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -374,6 +390,7 @@ export type BlogPostCreateManyInput = {
   excerpt?: string | null
   content?: string | null
   status?: $Enums.BlogStatus
+  shareToken?: string | null
   coverImage?: string | null
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -388,6 +405,7 @@ export type BlogPostUpdateManyMutationInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -402,6 +420,7 @@ export type BlogPostUncheckedUpdateManyInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -416,6 +435,7 @@ export type BlogPostCountOrderByAggregateInput = {
   excerpt?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  shareToken?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -430,6 +450,7 @@ export type BlogPostMaxOrderByAggregateInput = {
   excerpt?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  shareToken?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -444,6 +465,7 @@ export type BlogPostMinOrderByAggregateInput = {
   excerpt?: Prisma.SortOrder
   content?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  shareToken?: Prisma.SortOrder
   coverImage?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -545,6 +567,7 @@ export type BlogPostCreateWithoutViewsInput = {
   excerpt?: string | null
   content?: string | null
   status?: $Enums.BlogStatus
+  shareToken?: string | null
   coverImage?: string | null
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -560,6 +583,7 @@ export type BlogPostUncheckedCreateWithoutViewsInput = {
   excerpt?: string | null
   content?: string | null
   status?: $Enums.BlogStatus
+  shareToken?: string | null
   coverImage?: string | null
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -591,6 +615,7 @@ export type BlogPostUpdateWithoutViewsInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -606,6 +631,7 @@ export type BlogPostUncheckedUpdateWithoutViewsInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -621,6 +647,7 @@ export type BlogPostCreateWithoutTagsInput = {
   excerpt?: string | null
   content?: string | null
   status?: $Enums.BlogStatus
+  shareToken?: string | null
   coverImage?: string | null
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -636,6 +663,7 @@ export type BlogPostUncheckedCreateWithoutTagsInput = {
   excerpt?: string | null
   content?: string | null
   status?: $Enums.BlogStatus
+  shareToken?: string | null
   coverImage?: string | null
   publishedAt?: Date | string | null
   createdAt?: Date | string
@@ -675,6 +703,7 @@ export type BlogPostScalarWhereInput = {
   excerpt?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   content?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   status?: Prisma.EnumBlogStatusFilter<"BlogPost"> | $Enums.BlogStatus
+  shareToken?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   coverImage?: Prisma.StringNullableFilter<"BlogPost"> | string | null
   publishedAt?: Prisma.DateTimeNullableFilter<"BlogPost"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"BlogPost"> | Date | string
@@ -689,6 +718,7 @@ export type BlogPostUpdateWithoutTagsInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -704,6 +734,7 @@ export type BlogPostUncheckedUpdateWithoutTagsInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -719,6 +750,7 @@ export type BlogPostUncheckedUpdateManyWithoutTagsInput = {
   excerpt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumBlogStatusFieldUpdateOperationsInput | $Enums.BlogStatus
+  shareToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   coverImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -773,6 +805,7 @@ export type BlogPostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   excerpt?: boolean
   content?: boolean
   status?: boolean
+  shareToken?: boolean
   coverImage?: boolean
   publishedAt?: boolean
   createdAt?: boolean
@@ -790,6 +823,7 @@ export type BlogPostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   excerpt?: boolean
   content?: boolean
   status?: boolean
+  shareToken?: boolean
   coverImage?: boolean
   publishedAt?: boolean
   createdAt?: boolean
@@ -804,6 +838,7 @@ export type BlogPostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   excerpt?: boolean
   content?: boolean
   status?: boolean
+  shareToken?: boolean
   coverImage?: boolean
   publishedAt?: boolean
   createdAt?: boolean
@@ -818,6 +853,7 @@ export type BlogPostSelectScalar = {
   excerpt?: boolean
   content?: boolean
   status?: boolean
+  shareToken?: boolean
   coverImage?: boolean
   publishedAt?: boolean
   createdAt?: boolean
@@ -825,7 +861,7 @@ export type BlogPostSelectScalar = {
   deletedAt?: boolean
 }
 
-export type BlogPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "excerpt" | "content" | "status" | "coverImage" | "publishedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["blogPost"]>
+export type BlogPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "excerpt" | "content" | "status" | "shareToken" | "coverImage" | "publishedAt" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["blogPost"]>
 export type BlogPostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tags?: boolean | Prisma.BlogPost$tagsArgs<ExtArgs>
   views?: boolean | Prisma.BlogPost$viewsArgs<ExtArgs>
@@ -847,6 +883,7 @@ export type $BlogPostPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     excerpt: string | null
     content: string | null
     status: $Enums.BlogStatus
+    shareToken: string | null
     coverImage: string | null
     publishedAt: Date | null
     createdAt: Date
@@ -1283,6 +1320,7 @@ export interface BlogPostFieldRefs {
   readonly excerpt: Prisma.FieldRef<"BlogPost", 'String'>
   readonly content: Prisma.FieldRef<"BlogPost", 'String'>
   readonly status: Prisma.FieldRef<"BlogPost", 'BlogStatus'>
+  readonly shareToken: Prisma.FieldRef<"BlogPost", 'String'>
   readonly coverImage: Prisma.FieldRef<"BlogPost", 'String'>
   readonly publishedAt: Prisma.FieldRef<"BlogPost", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"BlogPost", 'DateTime'>
