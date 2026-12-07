@@ -137,7 +137,11 @@ export class BlogService {
     headers?: IncomingHttpHeaders,
   ) {
     const post = await this.prisma.blogPost.findFirst({
-      where: { slug, deletedAt: null, status: BlogStatus.ACTIVE },
+      where: {
+        slug,
+        deletedAt: null,
+        status: { in: [BlogStatus.ACTIVE, BlogStatus.PRIVATE_SHARED] },
+      },
       select: { id: true },
     });
     if (!post) throw new NotFoundException('Requested data not found');
