@@ -19,36 +19,13 @@ export class ContactService {
   ) {}
 
   async create(dto: CreateContactDto) {
-    const ignoreTurnstile = this.configService.get('app.ignoreTurnstile', {
-      infer: true,
-    });
-
-    if (!dto.turnstileToken && !ignoreTurnstile)
-      throw new BadRequestException('Captcha token required');
-
-    const appConfig = this.configService.get('app', { infer: true })!;
-
-    if (!appConfig.turnstileSecretKey && !ignoreTurnstile)
-      throw new BadRequestException('Captcha not configured');
-
-    if (!ignoreTurnstile) {
-      const result = await fetch(SITEVERIFY_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          secret: appConfig.turnstileSecretKey,
-          response: dto.turnstileToken,
-        }).toString(),
-      }).then((r) => r.json() as Promise<{ success: boolean }>);
-
-      if (!result.success)
-        throw new BadRequestException('Captcha verification failed');
-    }
+    await this.verifyTurnstile(dto.turnstileToken);
 
     const { turnstileToken: _, ...contactData } = dto;
     const contact = await this.contactBaseService.create(contactData);
 
     // send email notification if enabled
+    const appConfig = this.configService.get('app', { infer: true })!;
     const profile = await this.prisma.profile.findUnique({
       where: { id: 1 },
       select: { emailNotifications: true },
@@ -69,5 +46,25 @@ export class ContactService {
     }
 
     return contact;
+  }
+
+  private async verifyTurnstile(token: string) {
+    if (this.configService.get('app.ignoreTurnstile', { infer: true })) return;
+
+    if (!token) throw new BadRequestException('Captcha token required');
+
+    const secret = this.configService.get('app.turnstileSecretKey', {
+      infer: true,
+    });
+    if (!secret) throw new BadRequestException('Captcha not configured');
+
+    const result = await fetch(SITEVERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ secret, response: token }).toString(),
+    }).then((r) => r.json() as Promise<{ success: boolean }>);
+
+    if (!result.success)
+      throw new BadRequestException('Captcha verification failed');
   }
 }
