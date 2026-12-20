@@ -1,10 +1,10 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Resend } from 'resend';
 import { ContactBaseService } from './common/contact.base.service';
 import { CreateContactDto } from './dto/create-contact.dto';
 import { AllConfig } from '../../config/config.type';
 import { PrismaService } from '../../prisma/prisma.service';
+import { EmailService } from '../email/email.service';
 
 const SITEVERIFY_URL =
   'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -15,6 +15,7 @@ export class ContactService {
     private readonly contactBaseService: ContactBaseService,
     private readonly configService: ConfigService<AllConfig>,
     private readonly prisma: PrismaService,
+    private readonly emailService: EmailService,
   ) {}
 
   async create(dto: CreateContactDto) {
@@ -57,15 +58,14 @@ export class ContactService {
       appConfig.resendApiKey &&
       appConfig.contactEmail
     ) {
-      const resend = new Resend(appConfig.resendApiKey);
-      await resend.emails
+      await this.emailService
         .send({
           from: 'WebsiteContact@resend.dev',
           to: appConfig.contactEmail,
           subject: `${dto.subject} — from ${dto.name || dto.email}`,
           html: dto.message.replace(/\n/g, '<br>'),
         })
-        .catch((err) => console.error('Failed to send contact email:', err));
+        .catch((err) => console.error('Failed to enqueue contact email:', err));
     }
 
     return contact;

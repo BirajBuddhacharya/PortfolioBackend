@@ -2,9 +2,14 @@
   "functions": {
     "api/index.ts": {
       "includeFiles": "node_modules/swagger-ui-dist/**"
+    },
+    "api/queues/email.ts": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "email-send" }
+      ]
     }
   },
   "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.ts" }
+    { "source": "/((?!api/queues/).*)", "destination": "/api/index.ts" }
   ]
 }

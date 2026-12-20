@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { ContactService } from './contact.service';
 import { ContactBaseService } from './common/contact.base.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { EmailService } from '../email/email.service';
 
 describe('ContactService', () => {
   let service: ContactService;
@@ -14,6 +15,7 @@ describe('ContactService', () => {
         { provide: ContactBaseService, useValue: {} },
         { provide: ConfigService, useValue: { get: jest.fn() } },
         { provide: PrismaService, useValue: {} },
+        { provide: EmailService, useValue: { send: jest.fn() } },
       ],
     }).compile();
 

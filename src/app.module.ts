@@ -5,6 +5,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
+import { QueueModule } from './modules/queue/queue.module';
+import { EmailModule } from './modules/email/email.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/user/user.module';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -27,6 +29,8 @@ import appConfig from './config/app.config';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, load: [appConfig] }),
     PrismaModule,
+    QueueModule,
+    EmailModule,
     AuthModule,
     UserModule,
     ContactModule,

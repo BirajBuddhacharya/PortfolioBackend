@@ -5,8 +5,10 @@ import { AdminContactController } from './admin.contact.controller';
 import { ContactLinkController } from './contact-link.controller';
 import { ContactBaseService } from './common/contact.base.service';
 import { ContactLinkService } from './contact-link.service';
+import { EmailModule } from '../email/email.module';
 
 @Module({
+  imports: [EmailModule],
   controllers: [
     ContactController,
     AdminContactController,
