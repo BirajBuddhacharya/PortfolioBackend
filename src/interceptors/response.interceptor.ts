@@ -8,7 +8,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ResponseDto, ResponseType } from '../common/response/response.dto';
 
-const SENSITIVE_KEYS = new Set(['password', 'tokenVersion']);
+const SENSITIVE_KEYS = new Set(['password', 'tokenVersion', 'keyHash']);
 
 /**
  * Defence in depth behind the per-repository `select` allowlists: even if a
@@ -29,6 +29,10 @@ function stripSensitive(value: any): any {
 @Injectable()
 export class ResponseInterceptor implements NestInterceptor {
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    if (context.getType() !== 'http') {
+      return next.handle();
+    }
+
     const start = performance.now();
 
     return next.handle().pipe(
