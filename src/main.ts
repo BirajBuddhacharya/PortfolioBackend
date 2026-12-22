@@ -11,6 +11,7 @@ import {
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import basicAuth from 'express-basic-auth';
 import { AppModule } from './app.module';
+import { mcpStrategy } from './modules/mcp/mcp.strategy';
 import { AllConfig } from './config/config.type';
 
 // App-level contact throttle. Generous enough for shared-NAT/mobile-carrier
@@ -59,7 +60,7 @@ async function bootstrap() {
   const config = app.get(ConfigService<AllConfig>);
   const appCfg = config.get('app', { infer: true })!;
 
-  app.setGlobalPrefix('api/v1');
+  app.setGlobalPrefix('api/v1', { exclude: ['mcp'] });
 
   const httpAdapter = app.getHttpAdapter().getInstance() as Express;
 
@@ -118,6 +119,10 @@ async function bootstrap() {
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api-docs', app, document);
+
+  mcpStrategy.setHttpAdapter(app.getHttpAdapter());
+  app.connectMicroservice({ strategy: mcpStrategy });
+  await app.startAllMicroservices();
 
   await app.listen(appCfg.port);
 }
