@@ -131,7 +131,9 @@ export class PortfolioMcpToolsController {
       coverColor: z.string().optional(),
     }),
   })
-  async createProject(@Payload() args: any) {
+  async createProject(
+    @Payload() args: Parameters<ProjectService['create']>[0],
+  ) {
     return toResult(await this.projectService.create(args));
   }
 
@@ -184,7 +186,12 @@ export class PortfolioMcpToolsController {
   })
   async listBlogs(
     @Payload()
-    args: { page?: number; limit?: number; search?: string; status?: string },
+    args: {
+      page?: number;
+      limit?: number;
+      search?: string;
+      status?: string;
+    },
   ) {
     return toResult(
       await this.blogService.findAllAdmin(
@@ -218,7 +225,7 @@ export class PortfolioMcpToolsController {
       publishedAt: z.string().optional(),
     }),
   })
-  async createBlog(@Payload() args: any) {
+  async createBlog(@Payload() args: Parameters<BlogService['create']>[0]) {
     return toResult(await this.blogService.create(args));
   }
 
@@ -284,7 +291,9 @@ export class PortfolioMcpToolsController {
       emailNotifications: z.boolean().optional(),
     }),
   })
-  async updateProfile(@Payload() args: any) {
+  async updateProfile(
+    @Payload() args: Parameters<ProfileService['updateProfile']>[0],
+  ) {
     return toResult(await this.profileService.updateProfile(args));
   }
 
@@ -307,7 +316,9 @@ export class PortfolioMcpToolsController {
       order: z.number().int().optional(),
     }),
   })
-  async createContactLink(@Payload() args: any) {
+  async createContactLink(
+    @Payload() args: Parameters<ContactLinkService['create']>[0],
+  ) {
     return toResult(await this.contactLinkService.create(args));
   }
 
@@ -361,7 +372,9 @@ export class PortfolioMcpToolsController {
       order: z.number().int().optional(),
     }),
   })
-  async createResumeItem(@Payload() args: any) {
+  async createResumeItem(
+    @Payload() args: Parameters<ResumeService['createItem']>[0],
+  ) {
     return toResult(await this.resumeService.createItem(args));
   }
 
@@ -457,7 +470,9 @@ export class PortfolioMcpToolsController {
       height: z.number().int().optional(),
     }),
   })
-  async createGalleryItem(@Payload() args: any) {
+  async createGalleryItem(
+    @Payload() args: Parameters<GalleryService['create']>[0],
+  ) {
     return toResult(await this.galleryService.create(args));
   }
 
@@ -546,7 +561,7 @@ export class PortfolioMcpToolsController {
     return toResult(
       await this.contactBaseService.update(
         { id: args.id },
-        { status: args.status as ContactStatusEnum },
+        { status: args.status },
       ),
     );
   }
@@ -583,10 +598,13 @@ export class PortfolioMcpToolsController {
 
   @Tool({
     name: 'ga_requests',
-    description: 'Get Google Analytics requests, pageviews, and traffic sources.',
+    description:
+      'Get Google Analytics requests, pageviews, and traffic sources.',
     parameters: gaQuerySchema,
   })
-  async getGaRequests(@Payload() args: any) {
+  async getGaRequests(
+    @Payload() args: Parameters<GaService['getRequests']>[0],
+  ) {
     return toResult(await this.gaService.getRequests(args));
   }
 
@@ -595,7 +613,9 @@ export class PortfolioMcpToolsController {
     description: 'Get Google Analytics visitors, geography, and top pages.',
     parameters: gaQuerySchema,
   })
-  async getGaVisitors(@Payload() args: any) {
+  async getGaVisitors(
+    @Payload() args: Parameters<GaService['getVisitors']>[0],
+  ) {
     return toResult(await this.gaService.getVisitors(args));
   }
 
@@ -605,7 +625,9 @@ export class PortfolioMcpToolsController {
       'Get Google Analytics engagement and session performance metrics.',
     parameters: gaQuerySchema,
   })
-  async getGaPerformance(@Payload() args: any) {
+  async getGaPerformance(
+    @Payload() args: Parameters<GaService['getPerformance']>[0],
+  ) {
     return toResult(await this.gaService.getPerformance(args));
   }
 }
