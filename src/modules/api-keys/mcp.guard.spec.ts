@@ -22,35 +22,34 @@ describe('McpGuard', () => {
   }
 
   it('rejects requests without an API key', async () => {
-    const service = { validateKey: jest.fn() } as unknown as ApiKeyService;
+    const validateKey = jest.fn();
+    const service = { validateKey } as unknown as ApiKeyService;
     const guard = new McpGuard(service);
     const { ctx } = makeContext({});
 
     await expect(guard.canActivate(ctx)).rejects.toThrow(UnauthorizedException);
-    expect(service.validateKey).not.toHaveBeenCalled();
+    expect(validateKey).not.toHaveBeenCalled();
   });
 
   it('accepts a valid Authorization Bearer key and attaches req.user', async () => {
-    const service = {
-      validateKey: jest.fn().mockResolvedValue(mockUser),
-    } as unknown as ApiKeyService;
+    const validateKey = jest.fn().mockResolvedValue(mockUser);
+    const service = { validateKey } as unknown as ApiKeyService;
     const guard = new McpGuard(service);
     const { ctx, req } = makeContext({ authorization: 'Bearer pk_validkey' });
 
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
-    expect(service.validateKey).toHaveBeenCalledWith('pk_validkey');
+    expect(validateKey).toHaveBeenCalledWith('pk_validkey');
     expect(req.user).toEqual(mockUser);
   });
 
   it('accepts a valid x-api-key header', async () => {
-    const service = {
-      validateKey: jest.fn().mockResolvedValue(mockUser),
-    } as unknown as ApiKeyService;
+    const validateKey = jest.fn().mockResolvedValue(mockUser);
+    const service = { validateKey } as unknown as ApiKeyService;
     const guard = new McpGuard(service);
     const { ctx, req } = makeContext({ 'x-api-key': 'pk_headerkey' });
 
     await expect(guard.canActivate(ctx)).resolves.toBe(true);
-    expect(service.validateKey).toHaveBeenCalledWith('pk_headerkey');
+    expect(validateKey).toHaveBeenCalledWith('pk_headerkey');
     expect(req.user).toEqual(mockUser);
   });
 
