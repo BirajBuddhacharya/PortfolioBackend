@@ -43,6 +43,12 @@ export class AdminProjectController {
     );
   }
 
+  @Get(':id/views')
+  @SetRoles(RoleEnum.ADMIN)
+  async findViews(@Param('id') id: string) {
+    return new ResponseDto(await this.projectService.findViews(id));
+  }
+
   @Get(':slug')
   @SetRoles(RoleEnum.ADMIN)
   async findOne(@Param('slug') slug: string) {

@@ -59,6 +59,7 @@ export const ModelName = {
   Gallery: 'Gallery',
   Profile: 'Profile',
   Project: 'Project',
+  ProjectView: 'ProjectView',
   ResumeItem: 'ResumeItem',
   Tag: 'Tag',
   User: 'User'
@@ -208,6 +209,18 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const ProjectViewScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  ipAddress: 'ipAddress',
+  location: 'location',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type ProjectViewScalarFieldEnum = (typeof ProjectViewScalarFieldEnum)[keyof typeof ProjectViewScalarFieldEnum]
 
 
 export const ResumeItemScalarFieldEnum = {

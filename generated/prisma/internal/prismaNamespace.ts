@@ -405,6 +405,7 @@ export const ModelName = {
   Gallery: 'Gallery',
   Profile: 'Profile',
   Project: 'Project',
+  ProjectView: 'ProjectView',
   ResumeItem: 'ResumeItem',
   Tag: 'Tag',
   User: 'User'
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "blogPost" | "blogPostView" | "contact" | "contactLink" | "dashboardSnapshot" | "gallery" | "profile" | "project" | "resumeItem" | "tag" | "user"
+    modelProps: "blogPost" | "blogPostView" | "contact" | "contactLink" | "dashboardSnapshot" | "gallery" | "profile" | "project" | "projectView" | "resumeItem" | "tag" | "user"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1019,6 +1020,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProjectView: {
+      payload: Prisma.$ProjectViewPayload<ExtArgs>
+      fields: Prisma.ProjectViewFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProjectViewFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProjectViewFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>
+        }
+        findFirst: {
+          args: Prisma.ProjectViewFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProjectViewFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>
+        }
+        findMany: {
+          args: Prisma.ProjectViewFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>[]
+        }
+        create: {
+          args: Prisma.ProjectViewCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>
+        }
+        createMany: {
+          args: Prisma.ProjectViewCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProjectViewCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>[]
+        }
+        delete: {
+          args: Prisma.ProjectViewDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>
+        }
+        update: {
+          args: Prisma.ProjectViewUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProjectViewDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProjectViewUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProjectViewUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProjectViewUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProjectViewPayload>
+        }
+        aggregate: {
+          args: Prisma.ProjectViewAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProjectView>
+        }
+        groupBy: {
+          args: Prisma.ProjectViewGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectViewGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProjectViewCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProjectViewCountAggregateOutputType> | number
+        }
+      }
+    }
     ResumeItem: {
       payload: Prisma.$ResumeItemPayload<ExtArgs>
       fields: Prisma.ResumeItemFieldRefs
@@ -1408,6 +1483,18 @@ export const ProjectScalarFieldEnum = {
 } as const
 
 export type ProjectScalarFieldEnum = (typeof ProjectScalarFieldEnum)[keyof typeof ProjectScalarFieldEnum]
+
+
+export const ProjectViewScalarFieldEnum = {
+  id: 'id',
+  projectId: 'projectId',
+  ipAddress: 'ipAddress',
+  location: 'location',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type ProjectViewScalarFieldEnum = (typeof ProjectViewScalarFieldEnum)[keyof typeof ProjectViewScalarFieldEnum]
 
 
 export const ResumeItemScalarFieldEnum = {
@@ -1804,6 +1891,7 @@ export type GlobalOmitConfig = {
   gallery?: Prisma.GalleryOmit
   profile?: Prisma.ProfileOmit
   project?: Prisma.ProjectOmit
+  projectView?: Prisma.ProjectViewOmit
   resumeItem?: Prisma.ResumeItemOmit
   tag?: Prisma.TagOmit
   user?: Prisma.UserOmit
