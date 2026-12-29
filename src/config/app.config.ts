@@ -22,6 +22,20 @@ export interface AppConfig {
   gaCredentials: string;
 }
 
+const VERCEL_PREVIEW_ORIGIN =
+  /^https:\/\/portfolio(?:-[a-z0-9-]+)?-otakugod0s-projects\.vercel\.app$/;
+
+export function parseCorsOrigins(raw?: string): (string | RegExp)[] | boolean {
+  const list = raw
+    ?.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  if (!list || list.length === 0 || (list.length === 1 && list[0] === '*')) {
+    return true;
+  }
+  return [...list, VERCEL_PREVIEW_ORIGIN];
+}
+
 export default registerAs('app', () => ({
   port: parseInt(process.env.APP_PORT ?? '3000', 10),
   jwtSecretKey: process.env.JWT_SECRET ?? 'change-me-in-production',
@@ -34,7 +48,7 @@ export default registerAs('app', () => ({
   jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN ?? '30d',
   swaggerUser: process.env.SWAGGER_USER ?? 'admin',
   swaggerPassword: process.env.SWAGGER_PASSWORD ?? 'admin',
-  corsOrigins: process.env.CORS_ORIGINS?.split(',') ?? ['*'],
+  corsOrigins: parseCorsOrigins(process.env.CORS_ORIGINS),
   turnstileSecretKey: process.env.TURNSTILE_SECRET_KEY ?? '',
   resendApiKey: process.env.RESEND_API_KEY ?? '',
   contactEmail: process.env.CONTACT_EMAIL ?? '',

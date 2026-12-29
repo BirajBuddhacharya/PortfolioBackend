@@ -92,9 +92,8 @@ async function bootstrap() {
     next();
   });
 
-  const origins = appCfg.corsOrigins;
   app.enableCors({
-    origin: origins.length === 1 && origins[0] === '*' ? '*' : origins,
+    origin: appCfg.corsOrigins,
     credentials: true,
     maxAge: 7200, // cache preflight 2h (Chrome max)
   });

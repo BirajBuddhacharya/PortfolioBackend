@@ -17,7 +17,11 @@ async function getApp() {
     const appCfg = config.get('app', { infer: true })!;
 
     app.setGlobalPrefix('api/v1', { exclude: ['mcp'] });
-    app.enableCors({ origin: appCfg.corsOrigins });
+    app.enableCors({
+      origin: appCfg.corsOrigins,
+      credentials: true,
+      maxAge: 7200,
+    });
     app.use(json({ limit: '50mb' }));
     app.use(urlencoded({ limit: '50mb', extended: true }));
 
