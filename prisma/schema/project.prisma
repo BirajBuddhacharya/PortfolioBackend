@@ -26,6 +26,22 @@ model Project {
   updatedAt   DateTime      @updatedAt
   deletedAt   DateTime?
   tags        Tag[]
+  views       ProjectView[]
 
   @@map("projects")
+}
+
+model ProjectView {
+  id        String   @id @default(cuid())
+  projectId String
+  ipAddress String
+  location  String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt])
+  @@index([projectId, ipAddress])
+  @@map("project_views")
 }

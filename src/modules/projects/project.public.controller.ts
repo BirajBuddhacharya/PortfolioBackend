@@ -1,20 +1,8 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  Query,
-} from '@nestjs/common';
+import { Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { ProjectService } from './project.service';
-import { CreateProjectDto } from './dto/create-project.dto';
-import { UpdateProjectDto } from './dto/update-project.dto';
 import { SkipAuthCheck } from '../../decorators/public.decorator';
-import { SetRoles } from '../../decorators/roles.decorator';
-import { RoleEnum } from '../../enums/roles.enum';
 import { ResponseDto } from '../../common/response/response.dto';
 import { PaginationSortQuery } from '../../decorators/pagination.decorator';
 import { RequireSwaggerPaginationSort } from '../../decorators/swagger-pagination.decorator';
@@ -49,6 +37,31 @@ export class PublicProjectController {
   async findOne(@Param('slug') slug: string) {
     return new ResponseDto(
       await this.projectService.findBySlug(slug, ProjectStatus.ACTIVE),
+    );
+  }
+
+  @Post(':slug/view')
+  async recordView(@Param('slug') slug: string, @Req() req: Request) {
+    const forwarded = req.headers['x-forwarded-for'];
+    const forwardedIp = Array.isArray(forwarded)
+      ? forwarded[0]
+      : typeof forwarded === 'string'
+        ? forwarded.split(',')[0]?.trim()
+        : undefined;
+    const ipAddress =
+      forwardedIp || req.ip || req.socket?.remoteAddress || 'unknown';
+    const userAgent =
+      typeof req.headers['user-agent'] === 'string'
+        ? req.headers['user-agent']
+        : undefined;
+
+    return new ResponseDto(
+      await this.projectService.recordView(
+        slug,
+        ipAddress,
+        userAgent,
+        req.headers,
+      ),
     );
   }
 }

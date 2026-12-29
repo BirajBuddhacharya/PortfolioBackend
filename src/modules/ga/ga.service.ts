@@ -2,16 +2,22 @@ import {
   BadRequestException,
   Injectable,
   Logger,
+  NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { BetaAnalyticsDataClient, protos } from '@google-analytics/data';
 import { GoogleAuth } from 'google-auth-library';
 import { ConfigService } from '@nestjs/config';
 import { AllConfig } from '../../config/config.type';
+import { PrismaService } from '../../prisma/prisma.service';
 import type {
   GaGranularity,
   GaReportQueryDto,
 } from './dto/ga-report-query.dto';
+import type {
+  GaContentQueryDto,
+  GaContentType,
+} from './dto/ga-content-query.dto';
 
 type Row = {
   dimensionValues?: Array<{ value?: string | null }> | null;
@@ -61,7 +67,10 @@ export class GaService {
   private readonly logger = new Logger(GaService.name);
   private client?: BetaAnalyticsDataClient;
 
-  constructor(private readonly configService: ConfigService<AllConfig>) {}
+  constructor(
+    private readonly configService: ConfigService<AllConfig>,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async getRequests(query: GaReportQueryDto) {
     const { range, granularity } = this.resolveRange(query);
@@ -323,6 +332,324 @@ export class GaService {
         visits: this.metric(row, 2),
       })),
     };
+  }
+
+  async getContent(query: GaContentQueryDto) {
+    const type = this.assertContentType(query.type);
+    const { range, granularity } = this.resolveRange(query);
+    const { start, end } = this.dateBounds(range);
+    const prefix = type === 'blog' ? '/blog/' : '/projects/';
+
+    const [contentItems, views, gaReport] = await Promise.all([
+      type === 'blog'
+        ? this.prisma.blogPost.findMany({
+            where: { deletedAt: null },
+            select: { id: true, slug: true, title: true },
+          })
+        : this.prisma.project.findMany({
+            where: { deletedAt: null },
+            select: { id: true, slug: true, title: true },
+          }),
+      type === 'blog'
+        ? this.prisma.blogPostView
+            .findMany({
+              where: { createdAt: { gte: start, lte: end } },
+              select: { blogPostId: true, ipAddress: true, location: true },
+            })
+            .then((rows) =>
+              rows.map((r) => ({
+                itemId: r.blogPostId,
+                ipAddress: r.ipAddress,
+                location: r.location,
+              })),
+            )
+        : this.prisma.projectView
+            .findMany({
+              where: { createdAt: { gte: start, lte: end } },
+              select: { projectId: true, ipAddress: true, location: true },
+            })
+            .then((rows) =>
+              rows.map((r) => ({
+                itemId: r.projectId,
+                ipAddress: r.ipAddress,
+                location: r.location,
+              })),
+            ),
+      this.tryRunReport({
+        dateRanges: [range],
+        dimensions: [{ name: 'pagePath' }],
+        metrics: [
+          { name: 'screenPageViews' },
+          { name: 'totalUsers' },
+          { name: 'averageSessionDuration' },
+        ],
+        dimensionFilter: {
+          filter: {
+            fieldName: 'pagePath',
+            stringFilter: { matchType: 'BEGINS_WITH', value: prefix },
+          },
+        },
+        limit: 500,
+      }),
+    ]);
+
+    const gaBySlug = new Map<
+      string,
+      { pageviews: number; users: number; durationSum: number }
+    >();
+    for (const row of gaReport?.rows ?? []) {
+      const rawPath = this.dimension(row, 0).split('?')[0].replace(/\/+$/, '');
+      if (!rawPath.startsWith(prefix)) continue;
+      const slug = rawPath.slice(prefix.length).split('/')[0];
+      if (!slug) continue;
+      const pageviews = this.metric(row, 0);
+      const users = this.metric(row, 1);
+      const avgDuration = this.metric(row, 2);
+      const prev = gaBySlug.get(slug) ?? {
+        pageviews: 0,
+        users: 0,
+        durationSum: 0,
+      };
+      gaBySlug.set(slug, {
+        pageviews: prev.pageviews + pageviews,
+        users: prev.users + users,
+        durationSum: prev.durationSum + avgDuration * pageviews,
+      });
+    }
+
+    const viewsByItem = new Map<string, { count: number; ips: Set<string> }>();
+    const allIps = new Set<string>();
+    const countryCounts = new Map<string, number>();
+
+    for (const view of views) {
+      const entry = viewsByItem.get(view.itemId) ?? {
+        count: 0,
+        ips: new Set<string>(),
+      };
+      entry.count += 1;
+      entry.ips.add(view.ipAddress);
+      viewsByItem.set(view.itemId, entry);
+      allIps.add(view.ipAddress);
+
+      const country = this.extractCountry(view.location);
+      countryCounts.set(country, (countryCounts.get(country) ?? 0) + 1);
+    }
+
+    const items = contentItems
+      .map((item) => {
+        const viewStats = viewsByItem.get(item.id);
+        const gaStats = gaBySlug.get(item.slug);
+        const gaPageviews = gaStats?.pageviews ?? 0;
+        const avgEngagementTime =
+          gaPageviews > 0
+            ? this.round((gaStats?.durationSum ?? 0) / gaPageviews, 1)
+            : 0;
+
+        return {
+          id: item.id,
+          slug: item.slug,
+          title: item.title,
+          views: viewStats?.count ?? 0,
+          uniqueIps: viewStats?.ips.size ?? 0,
+          gaPageviews,
+          gaUsers: gaStats?.users ?? 0,
+          avgEngagementTime,
+        };
+      })
+      .sort(
+        (a, b) =>
+          b.views - a.views ||
+          b.gaPageviews - a.gaPageviews ||
+          a.title.localeCompare(b.title),
+      );
+
+    let totalGaPageviews = 0;
+    let totalGaUsers = 0;
+    let weightedEngagement = 0;
+    for (const item of items) {
+      totalGaPageviews += item.gaPageviews;
+      totalGaUsers += item.gaUsers;
+      weightedEngagement += item.avgEngagementTime * item.gaPageviews;
+    }
+
+    return {
+      type,
+      range: { ...range, granularity },
+      summary: {
+        totalViews: views.length,
+        uniqueIps: allIps.size,
+        gaPageviews: totalGaPageviews,
+        gaUsers: totalGaUsers,
+        avgEngagementTime:
+          totalGaPageviews > 0
+            ? this.round(weightedEngagement / totalGaPageviews, 1)
+            : 0,
+      },
+      countries: this.topCountries(countryCounts),
+      items,
+    };
+  }
+
+  async getContentDetail(type: string, id: string, query: GaReportQueryDto) {
+    const contentType = this.assertContentType(type);
+    const { range, granularity } = this.resolveRange(query);
+    const { start, end } = this.dateBounds(range);
+    const prefix = contentType === 'blog' ? '/blog/' : '/projects/';
+
+    const item =
+      contentType === 'blog'
+        ? await this.prisma.blogPost.findFirst({
+            where: { id, deletedAt: null },
+            select: { id: true, slug: true, title: true },
+          })
+        : await this.prisma.project.findFirst({
+            where: { id, deletedAt: null },
+            select: { id: true, slug: true, title: true },
+          });
+
+    if (!item) {
+      throw new NotFoundException('Requested data not found');
+    }
+
+    const [views, gaReport] = await Promise.all([
+      contentType === 'blog'
+        ? this.prisma.blogPostView.findMany({
+            where: { blogPostId: id, createdAt: { gte: start, lte: end } },
+            orderBy: { createdAt: 'desc' },
+            select: {
+              id: true,
+              ipAddress: true,
+              location: true,
+              userAgent: true,
+              createdAt: true,
+            },
+          })
+        : this.prisma.projectView.findMany({
+            where: { projectId: id, createdAt: { gte: start, lte: end } },
+            orderBy: { createdAt: 'desc' },
+            select: {
+              id: true,
+              ipAddress: true,
+              location: true,
+              userAgent: true,
+              createdAt: true,
+            },
+          }),
+      this.tryRunReport({
+        dateRanges: [range],
+        metrics: [
+          { name: 'screenPageViews' },
+          { name: 'totalUsers' },
+          { name: 'averageSessionDuration' },
+          { name: 'engagementRate' },
+        ],
+        dimensionFilter: {
+          filter: {
+            fieldName: 'pagePath',
+            stringFilter: {
+              matchType: 'EXACT',
+              value: `${prefix}${item.slug}`,
+            },
+          },
+        },
+      }),
+    ]);
+
+    const gaRow =
+      gaReport?.totals && gaReport.totals.length > 0
+        ? gaReport.totals[0]
+        : gaReport?.rows?.[0];
+
+    const uniqueIps = new Set<string>();
+    const countryCounts = new Map<string, number>();
+    const bucketCounts = new Map<string, number>();
+
+    for (const view of views) {
+      uniqueIps.add(view.ipAddress);
+
+      const country = this.extractCountry(view.location);
+      countryCounts.set(country, (countryCounts.get(country) ?? 0) + 1);
+
+      const iso = view.createdAt.toISOString();
+      const date = iso.slice(0, 10);
+      const bucket =
+        granularity === 'hour' ? `${date} ${iso.slice(11, 13)}:00` : date;
+      bucketCounts.set(bucket, (bucketCounts.get(bucket) ?? 0) + 1);
+    }
+
+    const timeseries = [...bucketCounts.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([bucket, count]) => ({
+        date: bucket.slice(0, 10),
+        label: bucket,
+        views: count,
+      }));
+
+    return {
+      type: contentType,
+      range: { ...range, granularity },
+      item,
+      summary: {
+        totalViews: views.length,
+        uniqueIps: uniqueIps.size,
+        gaPageviews: this.metric(gaRow, 0),
+        gaUsers: this.metric(gaRow, 1),
+        avgEngagementTime: this.round(this.metric(gaRow, 2), 1),
+        engagementRate: this.round(this.metric(gaRow, 3) * 100, 1),
+      },
+      countries: this.topCountries(countryCounts),
+      timeseries,
+      recentViews: views.slice(0, 50).map((v) => ({
+        id: v.id,
+        ipAddress: v.ipAddress,
+        location: v.location ?? null,
+        userAgent: v.userAgent ?? null,
+        createdAt: v.createdAt.toISOString(),
+      })),
+    };
+  }
+
+  private assertContentType(type: string): GaContentType {
+    if (type !== 'blog' && type !== 'project') {
+      throw new BadRequestException('type must be "blog" or "project"');
+    }
+    return type;
+  }
+
+  private dateBounds(range: DateRange): { start: Date; end: Date } {
+    return {
+      start: new Date(`${range.startDate}T00:00:00.000Z`),
+      end: new Date(`${range.endDate}T23:59:59.999Z`),
+    };
+  }
+
+  private extractCountry(location: string | null): string {
+    if (!location) return 'Unknown';
+    const parts = location
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    return parts.length > 0 ? parts[parts.length - 1] : 'Unknown';
+  }
+
+  private topCountries(counts: Map<string, number>) {
+    return [...counts.entries()]
+      .map(([country, views]) => ({ country, views }))
+      .sort((a, b) => b.views - a.views || a.country.localeCompare(b.country))
+      .slice(0, 10);
+  }
+
+  private async tryRunReport(
+    request: RunReportRequest,
+  ): Promise<ReportResponse | null> {
+    try {
+      return await this.runReport(request);
+    } catch (error) {
+      this.logger.warn(
+        `Google Analytics content report unavailable; falling back to 0s (${(error as Error)?.message ?? 'unknown error'})`,
+      );
+      return null;
+    }
   }
 
   // ── Google Analytics plumbing ─────────────────────────────────────────────

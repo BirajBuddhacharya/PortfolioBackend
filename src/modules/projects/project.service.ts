@@ -1,14 +1,24 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { IncomingHttpHeaders } from 'http';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { UpdateProjectDto } from './dto/update-project.dto';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { Prisma } from './entity/project.entity';
 import { ProjectStatus } from 'generated/prisma/enums';
+import { resolveIpLocation } from '../blog/ip-location.util';
 
 @Injectable()
 export class ProjectService {
   constructor(private prisma: PrismaService) {}
+
+  private toResponse<T extends { _count?: { views?: number } }>(project: T) {
+    const { _count, ...rest } = project;
+    return {
+      ...rest,
+      ...(_count?.views !== undefined ? { viewCount: _count.views } : {}),
+    };
+  }
 
   async findAll(
     pagination: PaginationDto,
@@ -23,6 +33,10 @@ export class ProjectService {
       ...(tagId ? { tags: { some: { id: tagId } } } : {}),
     };
     const orderBy: Prisma.ProjectOrderByWithRelationInput = { year: 'desc' };
+    const include = {
+      tags: true,
+      _count: { select: { views: true } },
+    };
 
     if (pagination.pagination) {
       const [result, total] = await Promise.all([
@@ -31,37 +45,110 @@ export class ProjectService {
           orderBy,
           skip: pagination.skip,
           take: pagination.take,
-          include: { tags: true },
+          include,
         }),
         this.prisma.project.count({ where }),
       ]);
-      return { result, total };
+      return { result: result.map((p) => this.toResponse(p)), total };
     }
 
     const result = await this.prisma.project.findMany({
       where,
       orderBy,
-      include: { tags: true },
+      include,
     });
-    return { result, total: result.length };
+    return {
+      result: result.map((p) => this.toResponse(p)),
+      total: result.length,
+    };
   }
 
   async findBySlug(slug: string, status?: ProjectStatus) {
     const project = await this.prisma.project.findFirst({
       where: { slug, deletedAt: null, status },
-      include: { tags: true },
+      include: { tags: true, _count: { select: { views: true } } },
     });
     if (!project) throw new NotFoundException('Requested data not found');
-    return project;
+    return this.toResponse(project);
   }
 
   async findById(id: string) {
     const project = await this.prisma.project.findFirst({
       where: { id, deletedAt: null },
-      include: { tags: true },
+      include: { tags: true, _count: { select: { views: true } } },
     });
     if (!project) throw new NotFoundException('Requested data not found');
-    return project;
+    return this.toResponse(project);
+  }
+
+  async recordView(
+    slug: string,
+    ipAddress: string,
+    userAgent?: string,
+    headers?: IncomingHttpHeaders,
+  ) {
+    const project = await this.prisma.project.findFirst({
+      where: {
+        slug,
+        deletedAt: null,
+        status: ProjectStatus.ACTIVE,
+      },
+      select: { id: true },
+    });
+    if (!project) throw new NotFoundException('Requested data not found');
+
+    const location = await resolveIpLocation(ipAddress, headers);
+
+    await this.prisma.projectView.create({
+      data: {
+        projectId: project.id,
+        ipAddress,
+        ...(location ? { location } : {}),
+        ...(userAgent ? { userAgent } : {}),
+      },
+    });
+    return { recorded: true };
+  }
+
+  async findViews(id: string) {
+    const existing = await this.prisma.project.findFirst({
+      where: { id, deletedAt: null },
+      select: { id: true },
+    });
+    if (!existing) throw new NotFoundException('Requested data not found');
+
+    const [rawViews, totalViews, uniqueIpGroups] = await Promise.all([
+      this.prisma.projectView.findMany({
+        where: { projectId: id },
+        orderBy: { createdAt: 'desc' },
+        take: 200,
+        select: {
+          id: true,
+          ipAddress: true,
+          location: true,
+          userAgent: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.projectView.count({ where: { projectId: id } }),
+      this.prisma.projectView.groupBy({
+        by: ['ipAddress'],
+        where: { projectId: id },
+      }),
+    ]);
+
+    const views = await Promise.all(
+      rawViews.map(async (v) => ({
+        ...v,
+        location: v.location ?? (await resolveIpLocation(v.ipAddress)),
+      })),
+    );
+
+    return {
+      totalViews,
+      uniqueIps: uniqueIpGroups.length,
+      views,
+    };
   }
 
   private async uniqueSlug(base: string, excludeId?: string): Promise<string> {

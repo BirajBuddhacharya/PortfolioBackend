@@ -63,6 +63,11 @@ export type Profile = Prisma.ProfileModel
  */
 export type Project = Prisma.ProjectModel
 /**
+ * Model ProjectView
+ * 
+ */
+export type ProjectView = Prisma.ProjectViewModel
+/**
  * Model ResumeItem
  * 
  */
