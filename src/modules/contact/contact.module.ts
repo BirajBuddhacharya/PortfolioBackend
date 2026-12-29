@@ -15,5 +15,6 @@ import { EmailModule } from '../email/email.module';
     ContactLinkController,
   ],
   providers: [ContactService, ContactBaseService, ContactLinkService],
+  exports: [ContactBaseService, ContactLinkService],
 })
 export class ContactModule {}
