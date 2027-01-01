@@ -27,6 +27,7 @@ export type AggregateTag = {
 export type TagMinAggregateOutputType = {
   id: string | null
   name: string | null
+  slug: string | null
   color: string | null
   createdAt: Date | null
 }
@@ -34,6 +35,7 @@ export type TagMinAggregateOutputType = {
 export type TagMaxAggregateOutputType = {
   id: string | null
   name: string | null
+  slug: string | null
   color: string | null
   createdAt: Date | null
 }
@@ -41,6 +43,7 @@ export type TagMaxAggregateOutputType = {
 export type TagCountAggregateOutputType = {
   id: number
   name: number
+  slug: number
   color: number
   createdAt: number
   _all: number
@@ -50,6 +53,7 @@ export type TagCountAggregateOutputType = {
 export type TagMinAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   color?: true
   createdAt?: true
 }
@@ -57,6 +61,7 @@ export type TagMinAggregateInputType = {
 export type TagMaxAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   color?: true
   createdAt?: true
 }
@@ -64,6 +69,7 @@ export type TagMaxAggregateInputType = {
 export type TagCountAggregateInputType = {
   id?: true
   name?: true
+  slug?: true
   color?: true
   createdAt?: true
   _all?: true
@@ -144,6 +150,7 @@ export type TagGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type TagGroupByOutputType = {
   id: string
   name: string
+  slug: string
   color: string | null
   createdAt: Date
   _count: TagCountAggregateOutputType | null
@@ -172,6 +179,7 @@ export type TagWhereInput = {
   NOT?: Prisma.TagWhereInput | Prisma.TagWhereInput[]
   id?: Prisma.StringFilter<"Tag"> | string
   name?: Prisma.StringFilter<"Tag"> | string
+  slug?: Prisma.StringFilter<"Tag"> | string
   color?: Prisma.StringNullableFilter<"Tag"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Tag"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
@@ -181,6 +189,7 @@ export type TagWhereInput = {
 export type TagOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   color?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   projects?: Prisma.ProjectOrderByRelationAggregateInput
@@ -190,6 +199,7 @@ export type TagOrderByWithRelationInput = {
 export type TagWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   name?: string
+  slug?: string
   AND?: Prisma.TagWhereInput | Prisma.TagWhereInput[]
   OR?: Prisma.TagWhereInput[]
   NOT?: Prisma.TagWhereInput | Prisma.TagWhereInput[]
@@ -197,11 +207,12 @@ export type TagWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Tag"> | Date | string
   projects?: Prisma.ProjectListRelationFilter
   blogPosts?: Prisma.BlogPostListRelationFilter
-}, "id" | "name">
+}, "id" | "name" | "slug">
 
 export type TagOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   color?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.TagCountOrderByAggregateInput
@@ -215,6 +226,7 @@ export type TagScalarWhereWithAggregatesInput = {
   NOT?: Prisma.TagScalarWhereWithAggregatesInput | Prisma.TagScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Tag"> | string
   name?: Prisma.StringWithAggregatesFilter<"Tag"> | string
+  slug?: Prisma.StringWithAggregatesFilter<"Tag"> | string
   color?: Prisma.StringNullableWithAggregatesFilter<"Tag"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Tag"> | Date | string
 }
@@ -222,6 +234,7 @@ export type TagScalarWhereWithAggregatesInput = {
 export type TagCreateInput = {
   id?: string
   name: string
+  slug: string
   color?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectCreateNestedManyWithoutTagsInput
@@ -231,6 +244,7 @@ export type TagCreateInput = {
 export type TagUncheckedCreateInput = {
   id?: string
   name: string
+  slug: string
   color?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTagsInput
@@ -240,6 +254,7 @@ export type TagUncheckedCreateInput = {
 export type TagUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUpdateManyWithoutTagsNestedInput
@@ -249,6 +264,7 @@ export type TagUpdateInput = {
 export type TagUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTagsNestedInput
@@ -258,6 +274,7 @@ export type TagUncheckedUpdateInput = {
 export type TagCreateManyInput = {
   id?: string
   name: string
+  slug: string
   color?: string | null
   createdAt?: Date | string
 }
@@ -265,6 +282,7 @@ export type TagCreateManyInput = {
 export type TagUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -272,6 +290,7 @@ export type TagUpdateManyMutationInput = {
 export type TagUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -289,6 +308,7 @@ export type TagOrderByRelationAggregateInput = {
 export type TagCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -296,6 +316,7 @@ export type TagCountOrderByAggregateInput = {
 export type TagMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -303,6 +324,7 @@ export type TagMaxOrderByAggregateInput = {
 export type TagMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
+  slug?: Prisma.SortOrder
   color?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -386,6 +408,7 @@ export type TagUncheckedUpdateManyWithoutProjectsNestedInput = {
 export type TagCreateWithoutBlogPostsInput = {
   id?: string
   name: string
+  slug: string
   color?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectCreateNestedManyWithoutTagsInput
@@ -394,6 +417,7 @@ export type TagCreateWithoutBlogPostsInput = {
 export type TagUncheckedCreateWithoutBlogPostsInput = {
   id?: string
   name: string
+  slug: string
   color?: string | null
   createdAt?: Date | string
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutTagsInput
@@ -426,6 +450,7 @@ export type TagScalarWhereInput = {
   NOT?: Prisma.TagScalarWhereInput | Prisma.TagScalarWhereInput[]
   id?: Prisma.StringFilter<"Tag"> | string
   name?: Prisma.StringFilter<"Tag"> | string
+  slug?: Prisma.StringFilter<"Tag"> | string
   color?: Prisma.StringNullableFilter<"Tag"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Tag"> | Date | string
 }
@@ -433,6 +458,7 @@ export type TagScalarWhereInput = {
 export type TagCreateWithoutProjectsInput = {
   id?: string
   name: string
+  slug: string
   color?: string | null
   createdAt?: Date | string
   blogPosts?: Prisma.BlogPostCreateNestedManyWithoutTagsInput
@@ -441,6 +467,7 @@ export type TagCreateWithoutProjectsInput = {
 export type TagUncheckedCreateWithoutProjectsInput = {
   id?: string
   name: string
+  slug: string
   color?: string | null
   createdAt?: Date | string
   blogPosts?: Prisma.BlogPostUncheckedCreateNestedManyWithoutTagsInput
@@ -470,6 +497,7 @@ export type TagUpdateManyWithWhereWithoutProjectsInput = {
 export type TagUpdateWithoutBlogPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUpdateManyWithoutTagsNestedInput
@@ -478,6 +506,7 @@ export type TagUpdateWithoutBlogPostsInput = {
 export type TagUncheckedUpdateWithoutBlogPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutTagsNestedInput
@@ -486,6 +515,7 @@ export type TagUncheckedUpdateWithoutBlogPostsInput = {
 export type TagUncheckedUpdateManyWithoutBlogPostsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -493,6 +523,7 @@ export type TagUncheckedUpdateManyWithoutBlogPostsInput = {
 export type TagUpdateWithoutProjectsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   blogPosts?: Prisma.BlogPostUpdateManyWithoutTagsNestedInput
@@ -501,6 +532,7 @@ export type TagUpdateWithoutProjectsInput = {
 export type TagUncheckedUpdateWithoutProjectsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   blogPosts?: Prisma.BlogPostUncheckedUpdateManyWithoutTagsNestedInput
@@ -509,6 +541,7 @@ export type TagUncheckedUpdateWithoutProjectsInput = {
 export type TagUncheckedUpdateManyWithoutProjectsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -556,6 +589,7 @@ export type TagCountOutputTypeCountBlogPostsArgs<ExtArgs extends runtime.Types.E
 export type TagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  slug?: boolean
   color?: boolean
   createdAt?: boolean
   projects?: boolean | Prisma.Tag$projectsArgs<ExtArgs>
@@ -566,6 +600,7 @@ export type TagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 export type TagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  slug?: boolean
   color?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["tag"]>
@@ -573,6 +608,7 @@ export type TagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
 export type TagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   name?: boolean
+  slug?: boolean
   color?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["tag"]>
@@ -580,11 +616,12 @@ export type TagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
 export type TagSelectScalar = {
   id?: boolean
   name?: boolean
+  slug?: boolean
   color?: boolean
   createdAt?: boolean
 }
 
-export type TagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "color" | "createdAt", ExtArgs["result"]["tag"]>
+export type TagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "color" | "createdAt", ExtArgs["result"]["tag"]>
 export type TagInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   projects?: boolean | Prisma.Tag$projectsArgs<ExtArgs>
   blogPosts?: boolean | Prisma.Tag$blogPostsArgs<ExtArgs>
@@ -602,6 +639,7 @@ export type $TagPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
+    slug: string
     color: string | null
     createdAt: Date
   }, ExtArgs["result"]["tag"]>
@@ -1031,6 +1069,7 @@ export interface Prisma__TagClient<T, Null = never, ExtArgs extends runtime.Type
 export interface TagFieldRefs {
   readonly id: Prisma.FieldRef<"Tag", 'String'>
   readonly name: Prisma.FieldRef<"Tag", 'String'>
+  readonly slug: Prisma.FieldRef<"Tag", 'String'>
   readonly color: Prisma.FieldRef<"Tag", 'String'>
   readonly createdAt: Prisma.FieldRef<"Tag", 'DateTime'>
 }

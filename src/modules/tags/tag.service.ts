@@ -1,14 +1,39 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateTagDto } from './dto/create-tag.dto';
 import { TagsOrderEnum } from './enum/tags-order.enum';
 import { Prisma } from 'generated/prisma/browser';
+import { BlogStatus, ProjectStatus } from 'generated/prisma/enums';
+import { slugifyTag } from './tag-slug.util';
+
+const PUBLIC_COUNT_SELECT = {
+  projects: {
+    where: { status: ProjectStatus.ACTIVE, deletedAt: null },
+  },
+  blogPosts: {
+    where: { status: BlogStatus.ACTIVE, deletedAt: null },
+  },
+};
 
 @Injectable()
 export class TagService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll(search?: string, orderBy?: TagsOrderEnum) {
+  private async uniqueSlug(base: string, excludeId?: string): Promise<string> {
+    const normalized = slugifyTag(base);
+    let slug = normalized;
+    let n = 1;
+    while (true) {
+      const existing = await this.prisma.tag.findUnique({
+        where: { slug },
+        select: { id: true },
+      });
+      if (!existing || existing.id === excludeId) return slug;
+      slug = `${normalized}-${++n}`;
+    }
+  }
+
+  async findAll(search?: string, orderBy?: TagsOrderEnum, publicOnly = false) {
     const buildSort = (
       orderBy?: TagsOrderEnum,
     ):
@@ -28,23 +53,42 @@ export class TagService {
         ? { name: { contains: search, mode: 'insensitive' } }
         : undefined,
       include: {
-        _count: { select: { projects: true, blogPosts: true } },
+        _count: {
+          select: publicOnly
+            ? PUBLIC_COUNT_SELECT
+            : { projects: true, blogPosts: true },
+        },
       },
       orderBy: buildSort(orderBy),
     });
   }
 
-  async create(dto: CreateTagDto) {
-    const start = performance.now();
-    const data = await this.prisma.tag.upsert({
-      where: { name: dto.name },
-      create: { name: dto.name, color: dto.color },
-      update: {},
+  async findPublicBySlug(slug: string) {
+    const tag = await this.prisma.tag.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        color: true,
+        createdAt: true,
+        _count: { select: PUBLIC_COUNT_SELECT },
+      },
     });
-    const durationMs = performance.now() - start;
-    console.log(`create tag took ${durationMs.toFixed(2)}ms`);
+    if (!tag) throw new NotFoundException('Requested data not found');
+    return tag;
+  }
 
-    return data;
+  async create(dto: CreateTagDto) {
+    const existing = await this.prisma.tag.findUnique({
+      where: { name: dto.name },
+    });
+    if (existing) return existing;
+
+    const slug = await this.uniqueSlug(dto.slug ?? dto.name);
+    return this.prisma.tag.create({
+      data: { name: dto.name, slug, color: dto.color },
+    });
   }
 
   delete(id: string) {

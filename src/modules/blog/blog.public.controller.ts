@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Post, Req } from '@nestjs/common';
+import { Controller, Get, Param, Post, Query, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { BlogService } from './blog.service';
@@ -7,6 +7,7 @@ import { ResponseDto } from '../../common/response/response.dto';
 import { PaginationSortQuery } from '../../decorators/pagination.decorator';
 import { RequireSwaggerPaginationSort } from '../../decorators/swagger-pagination.decorator';
 import { PaginationDto } from '../../common/dto/pagination.dto';
+import { PublicGetBlogPostsDto } from './dto/get-blog-posts.dto';
 
 @ApiTags('Blog')
 @Controller('public/blog')
@@ -16,8 +17,13 @@ export class BlogPublicController {
 
   @Get()
   @RequireSwaggerPaginationSort()
-  async findAll(@PaginationSortQuery() pagination: PaginationDto) {
-    return new ResponseDto(await this.blogService.findPublic(pagination));
+  async findAll(
+    @PaginationSortQuery() pagination: PaginationDto,
+    @Query() query: PublicGetBlogPostsDto,
+  ) {
+    return new ResponseDto(
+      await this.blogService.findPublic(pagination, query.tagId, query.tagSlug),
+    );
   }
 
   @Get('share/:shareToken')

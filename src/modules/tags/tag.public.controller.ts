@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TagService } from './tag.service';
 import { SkipAuthCheck } from '../../decorators/public.decorator';
@@ -18,6 +18,13 @@ export class PublicTagController {
     @Query('search') search?: string,
     @Query('orderBy') orderBy?: TagsOrderEnum,
   ) {
-    return new ResponseDto(await this.tagService.findAll(search, orderBy));
+    return new ResponseDto(
+      await this.tagService.findAll(search, orderBy, true),
+    );
+  }
+
+  @Get(':slug')
+  async findOne(@Param('slug') slug: string) {
+    return new ResponseDto(await this.tagService.findPublicBySlug(slug));
   }
 }

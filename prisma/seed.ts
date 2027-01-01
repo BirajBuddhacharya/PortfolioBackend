@@ -12,12 +12,21 @@ import * as bcrypt from 'bcrypt';
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
+function slugifyTag(name: string): string {
+  return (
+    name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'tag'
+  );
+}
+
 function tagConnect(names: string[]) {
   if (!names.length) return undefined;
   return {
     connectOrCreate: names.map((name) => ({
       where: { name },
-      create: { name },
+      create: { name, slug: slugifyTag(name) },
     })),
   };
 }
@@ -209,6 +218,7 @@ async function seedTags() {
       create: {
         id: tag.id,
         name: tag.name,
+        slug: slugifyTag(tag.name),
         color: tag.color,
         createdAt: new Date(tag.createdAt),
       },

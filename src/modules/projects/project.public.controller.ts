@@ -29,6 +29,7 @@ export class PublicProjectController {
         query.search,
         ProjectStatus.ACTIVE,
         query.tagId,
+        query.tagSlug,
       ),
     );
   }
