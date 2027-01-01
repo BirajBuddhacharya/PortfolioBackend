@@ -20,6 +20,7 @@ async function getApp() {
     app.enableCors({
       origin: appCfg.corsOrigins,
       credentials: true,
+      exposedHeaders: ['Retry-After'],
       maxAge: 7200,
     });
     app.use(json({ limit: '50mb' }));

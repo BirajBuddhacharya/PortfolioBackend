@@ -95,6 +95,7 @@ async function bootstrap() {
   app.enableCors({
     origin: appCfg.corsOrigins,
     credentials: true,
+    exposedHeaders: ['Retry-After'],
     maxAge: 7200, // cache preflight 2h (Chrome max)
   });
   app.use(json({ limit: '50mb' }));
