@@ -261,6 +261,7 @@ export type ResumeItemScalarFieldEnum = (typeof ResumeItemScalarFieldEnum)[keyof
 export const TagScalarFieldEnum = {
   id: 'id',
   name: 'name',
+  slug: 'slug',
   color: 'color',
   createdAt: 'createdAt'
 } as const

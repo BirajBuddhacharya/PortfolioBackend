@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NotFoundException } from '@nestjs/common';
 import { ProjectService } from './project.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PaginationDto } from '../../common/dto/pagination.dto';
 import { ProjectStatus } from 'generated/prisma/enums';
 
 describe('ProjectService (views)', () => {
@@ -136,6 +137,48 @@ describe('ProjectService (views)', () => {
       const result = await service.findBySlug('alpha');
       expect(result).toMatchObject({ id: 'p1', slug: 'alpha', viewCount: 7 });
       expect('_count' in result).toBe(false);
+    });
+  });
+
+  describe('findAll', () => {
+    it('filters active projects by tagSlug while keeping tagId support', async () => {
+      prisma.project.findMany.mockResolvedValue([]);
+
+      await service.findAll(
+        new PaginationDto(false),
+        undefined,
+        ProjectStatus.ACTIVE,
+        undefined,
+        'nextjs',
+      );
+
+      expect(prisma.project.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            deletedAt: null,
+            status: ProjectStatus.ACTIVE,
+            tags: { some: { slug: 'nextjs' } },
+          },
+        }),
+      );
+
+      await service.findAll(
+        new PaginationDto(false),
+        undefined,
+        ProjectStatus.ACTIVE,
+        'tag-1',
+        undefined,
+      );
+
+      expect(prisma.project.findMany).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          where: {
+            deletedAt: null,
+            status: ProjectStatus.ACTIVE,
+            tags: { some: { id: 'tag-1' } },
+          },
+        }),
+      );
     });
   });
 });

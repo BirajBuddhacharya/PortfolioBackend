@@ -66,9 +66,27 @@ export class BlogService {
     return { result, total: result.length };
   }
 
-  async findPublished(pagination: PaginationDto, includeShareToken = false) {
+  async findPublished(
+    pagination: PaginationDto,
+    includeShareToken = false,
+    tagId?: string,
+    tagSlug?: string,
+  ) {
     const { result, total } = await this.findMany(
-      { status: BlogStatus.ACTIVE, deletedAt: null },
+      {
+        status: BlogStatus.ACTIVE,
+        deletedAt: null,
+        ...(tagId || tagSlug
+          ? {
+              tags: {
+                some: {
+                  ...(tagId ? { id: tagId } : {}),
+                  ...(tagSlug ? { slug: tagSlug } : {}),
+                },
+              },
+            }
+          : {}),
+      },
       pagination,
     );
     return {
@@ -77,8 +95,12 @@ export class BlogService {
     };
   }
 
-  async findPublic(pagination: PaginationDto) {
-    return this.findPublished(pagination);
+  async findPublic(
+    pagination: PaginationDto,
+    tagId?: string,
+    tagSlug?: string,
+  ) {
+    return this.findPublished(pagination, false, tagId, tagSlug);
   }
 
   async findAllAdmin(

@@ -43,4 +43,9 @@ export class PublicGetProjectsDto extends PaginationQueryDto {
   @IsOptional()
   @ApiPropertyOptional({ required: false, description: 'Filter by tag ID' })
   tagId?: string;
+
+  @IsString()
+  @IsOptional()
+  @ApiPropertyOptional({ required: false, description: 'Filter by tag slug' })
+  tagSlug?: string;
 }

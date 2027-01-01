@@ -25,12 +25,22 @@ export class ProjectService {
     search?: string,
     status?: ProjectStatus,
     tagId?: string,
+    tagSlug?: string,
   ) {
     const where: Prisma.ProjectWhereInput = {
       deletedAt: null,
       ...(status ? { status } : {}),
       ...(search ? { title: { contains: search, mode: 'insensitive' } } : {}),
-      ...(tagId ? { tags: { some: { id: tagId } } } : {}),
+      ...(tagId || tagSlug
+        ? {
+            tags: {
+              some: {
+                ...(tagId ? { id: tagId } : {}),
+                ...(tagSlug ? { slug: tagSlug } : {}),
+              },
+            },
+          }
+        : {}),
     };
     const orderBy: Prisma.ProjectOrderByWithRelationInput = { year: 'desc' };
     const include = {
