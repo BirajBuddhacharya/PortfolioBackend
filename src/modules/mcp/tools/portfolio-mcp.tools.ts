@@ -1,3 +1,4 @@
+import { ConfigService } from '@nestjs/config';
 import { McpController, Tool } from '@rekog/mcp-nest';
 import { Payload } from '@nestjs/microservices';
 import { z } from 'zod';
@@ -41,6 +42,12 @@ function toPagination(page?: number, limit?: number): PaginationDto {
   return new PaginationDto(true, (safePage - 1) * safeLimit, safeLimit);
 }
 
+const MARKDOWN_COMPONENTS_HINT =
+  'Supports built-in markdown blocks (use when helpful even if unspecified): ```metrics / ```stats (`Value | Label` KPI strip), ```mermaid (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, `classDiagram`, `erDiagram`, `xychart-beta` — keep labels concise, `pie`, `quadrantChart`, `gantt`, `mindmap`, `gitGraph`), ```katex / ```math + inline `$...$`/`$$...$$`, GFM tables, blockquotes, headings (auto-TOC), zoomable images, and highlighted code blocks.';
+
+const PRIVATE_SHARE_HINT =
+  'Status PRIVATE_SHARED hides the post publicly, generates shareToken, and exposes it at <FRONTEND_URL>/share/<shareToken> (live: https://www.birajbuddhacharya.com.np/share/<shareToken>), returned as shareUrl.';
+
 const gaQuerySchema = z.object({
   startDate: z
     .string()
@@ -67,7 +74,38 @@ export class PortfolioMcpToolsController {
     private readonly galleryService: GalleryService,
     private readonly dashboardService: DashboardService,
     private readonly gaService: GaService,
+    private readonly configService: ConfigService,
   ) {}
+
+  private withShareUrl<
+    T extends { status?: BlogStatus; shareToken?: string | null },
+  >(post: T): T & { shareUrl?: string } {
+    if (post.status !== BlogStatus.PRIVATE_SHARED || !post.shareToken) {
+      return post;
+    }
+    const baseUrl = (
+      this.configService.get<string>('app.frontendUrl') ??
+      'http://localhost:3000'
+    ).replace(/\/+$/, '');
+    return {
+      ...post,
+      shareUrl: `${baseUrl}/share/${post.shareToken}`,
+    };
+  }
+
+  private withShareUrls<
+    T extends {
+      result: Array<{
+        status?: BlogStatus;
+        shareToken?: string | null;
+      }>;
+    },
+  >(page: T) {
+    return {
+      ...page,
+      result: page.result.map((post) => this.withShareUrl(post)),
+    };
+  }
 
   // ── Projects ──────────────────────────────────────────────────────────────
 
@@ -112,7 +150,7 @@ export class PortfolioMcpToolsController {
 
   @Tool({
     name: 'projects_create',
-    description: 'Create a new portfolio project.',
+    description: `Create a new portfolio project. ${MARKDOWN_COMPONENTS_HINT}`,
     parameters: z.object({
       title: z.string().min(1),
       slug: z.string().min(1),
@@ -139,7 +177,7 @@ export class PortfolioMcpToolsController {
 
   @Tool({
     name: 'projects_update',
-    description: 'Update an existing project by ID.',
+    description: `Update an existing project by ID. ${MARKDOWN_COMPONENTS_HINT}`,
     parameters: z.object({
       id: z.string().min(1),
       title: z.string().optional(),
@@ -177,7 +215,7 @@ export class PortfolioMcpToolsController {
 
   @Tool({
     name: 'blogs_list',
-    description: 'List all blog posts (admin view, including drafts).',
+    description: `List all blog posts (admin view, including drafts and private-shared posts). ${PRIVATE_SHARE_HINT}`,
     parameters: z.object({
       ...paginationSchema,
       search: z.string().optional(),
@@ -194,26 +232,30 @@ export class PortfolioMcpToolsController {
     },
   ) {
     return toResult(
-      await this.blogService.findAllAdmin(
-        toPagination(args.page, args.limit),
-        args.search,
-        args.status,
+      this.withShareUrls(
+        await this.blogService.findAllAdmin(
+          toPagination(args.page, args.limit),
+          args.search,
+          args.status,
+        ),
       ),
     );
   }
 
   @Tool({
     name: 'blogs_get',
-    description: 'Get a single blog post by slug.',
+    description: `Get a single blog post by slug. ${PRIVATE_SHARE_HINT}`,
     parameters: z.object({ slug: z.string().min(1) }),
   })
   async getBlog(@Payload() args: { slug: string }) {
-    return toResult(await this.blogService.findBySlug(args.slug));
+    return toResult(
+      this.withShareUrl(await this.blogService.findBySlug(args.slug)),
+    );
   }
 
   @Tool({
     name: 'blogs_create',
-    description: 'Create a new blog post.',
+    description: `Create a new blog post. ${PRIVATE_SHARE_HINT} ${MARKDOWN_COMPONENTS_HINT}`,
     parameters: z.object({
       title: z.string().min(1),
       slug: z.string().min(1),
@@ -226,12 +268,12 @@ export class PortfolioMcpToolsController {
     }),
   })
   async createBlog(@Payload() args: Parameters<BlogService['create']>[0]) {
-    return toResult(await this.blogService.create(args));
+    return toResult(this.withShareUrl(await this.blogService.create(args)));
   }
 
   @Tool({
     name: 'blogs_update',
-    description: 'Update an existing blog post by ID.',
+    description: `Update an existing blog post by ID. ${PRIVATE_SHARE_HINT} ${MARKDOWN_COMPONENTS_HINT}`,
     parameters: z.object({
       id: z.string().min(1),
       title: z.string().optional(),
@@ -246,7 +288,7 @@ export class PortfolioMcpToolsController {
   })
   async updateBlog(@Payload() args: { id: string; [key: string]: any }) {
     const { id, ...dto } = args;
-    return toResult(await this.blogService.update(id, dto));
+    return toResult(this.withShareUrl(await this.blogService.update(id, dto)));
   }
 
   @Tool({
